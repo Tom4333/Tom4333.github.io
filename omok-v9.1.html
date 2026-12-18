@@ -1,0 +1,266 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clara Gomoku</title><style>*{box-sizing:border-box}body{font:15px system-ui;background:#f4f1eb;color:#292722;margin:0;padding:12px;text-align:center}a{color:#74634c;text-decoration:none}h1{font-size:24px;margin:12px 0}main{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:760px;margin:auto}canvas{display:block;width:min(96vw,600px);max-width:100%;height:auto;background:#deb77c;border-radius:8px;box-shadow:0 4px 18px #0002;cursor:pointer;touch-action:manipulation} .controls{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:8px;border:1px solid #aaa;border-radius:6px;background:white}button{cursor:pointer}#status{font-size:18px;font-weight:bold;margin:0;min-height:26px}#stats{font-size:12px;color:#666;margin:0;min-height:18px}small{color:#666;max-width:600px}label{white-space:nowrap}[hidden]{display:none!important}#aiPanel{width:100%;border:1px solid #b6b2a6;border-radius:10px;background:#fffdf7;padding:14px;text-align:left}#aiPanel h2{font-size:17px;margin:0 0 8px}#aiPanel p{margin:8px 0;line-height:1.45}#aiPanel small{display:block}#aiPanel .controls{justify-content:flex-start}#aiProgress{color:#286850;font-size:14px}#aiMetrics{font-size:13px;color:#4b5049}button:disabled{opacity:.5;cursor:default}</style><a href="./index.html">← Tom’s Digital Workshop</a><h1>CLARA · 오목 v9.1</h1><main><div class="controls"><label>규칙 <select id="rule"><option value="renju">렌주</option><option value="free">자유 오목</option></select></label><label>내 돌 <select id="side"><option value="1">흑돌</option><option value="2">백돌</option></select></label><label>난이도 <select id="level"><option value="0">초급</option><option value="1">중급</option><option value="2">고급</option><option value="3">최강</option><option value="4" selected>CLARA Challenge</option></select></label></div><p id="status" aria-live="polite"></p><canvas id="board" width="600" height="600"></canvas><div class="controls"><button id="reset">새 게임</button><button id="undo">무르기</button><label><input type="checkbox" id="marks" checked> 흑돌 금수 표시</label></div><p id="stats"></p><p id="memory"></p><p id="avoidState" role="status" style="margin:0;font-size:13px;color:#286850">패배 경로 회피 준비</p><div class="controls"><button id="exportMemory">경험 내보내기</button><button id="importMemory">경험 가져오기</button><input id="memoryFile" type="file" accept="application/json" hidden></div><small>렌주: 흑은 정확히 5목, 백은 5목 이상 승리. 흑의 삼삼·사사·장목은 금수. 정식 대회 오프닝 규칙은 제외. Challenge는 최대 약 15초 수읽기.</small><section style="width:100%;border:1px solid #aaa;border-radius:8px;padding:10px"><b>Cloud Memory</b><p id="matchStats">로그인 후 대국 통계 표시</p><div id="versionStats" style="font-size:13px"></div><p id="cloudState" role="status">Local mode</p><form id="cloudForm" class="controls"><input name="email" type="email" placeholder="Email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><button>Sign in</button></form><div class="controls"><button id="cloudSync">Sync now</button><button id="cloudOut">Sign out</button></div></section><section id="aiPanel"><h2>AI Learning Lab · v9.1</h2><p id="aiProgress" role="status">로그인하면 저장 기보를 학습합니다.</p><p id="aiMetrics">19개 입력 · 은닉층 12개 · 가중치 252개</p><div class="controls"><button id="trainAI" type="button" disabled>기보 학습 / 다시 학습</button><label><input type="checkbox" id="useAI" checked> 학습 모델 활용</label></div><small>승자의 착수 패턴을 학습하고 대국 단위로 검증합니다. 즉시 승리·필수 방어·필승 탐색이 모델보다 우선합니다. 새 기보가 동기화되면 자동으로 재학습합니다. 패배 경로 회피는 신경망 사용 여부와 독립적으로 작동합니다.</small></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+function rules(b,i,p,renju){const D=[[1,0],[0,1],[1,1],[1,-1]], at=(i,d,k)=>{let x=i%15+d[0]*k,y=(i/15|0)+d[1]*k;return x>=0&&x<15&&y>=0&&y<15?y*15+x:-1};function len(i,d){let n=1;for(let sign of [-1,1])for(let k=1;b[at(i,d,k*sign)]===p;k++)n++;return n}function fours(i,d){let sets=new Map();for(let k=-4;k<=0;k++){let a=Array.from({length:5},(_,j)=>at(i,d,k+j));if(a.includes(-1))continue;let stones=a.filter(j=>b[j]===p),empty=a.filter(j=>b[j]===0);if(stones.length!==4||empty.length!==1)continue;let e=empty[0];b[e]=p;let valid=len(e,d)===5&&!D.some(v=>len(e,v)>5);b[e]=0;if(valid){let key=stones.join(',');if(!sets.has(key))sets.set(key,new Set());sets.get(key).add(e)}}return sets}function check(i){let lengths=D.map(d=>len(i,d));if(lengths.some(n=>n>5))return '장목';if(lengths.includes(5))return 'win';let f=0;for(let d of D)f+=fours(i,d).size;if(f>=2)return '사사';let th=new Set();for(let di=0;di<4;di++){let d=D[di];for(let k=-3;k<=3;k++){let e=at(i,d,k);if(e<0||b[e]!==0)continue; // require a straight four containing both stones
+let candidates=[];for(let j=-3;j<=0;j++){let a=Array.from({length:4},(_,z)=>at(i,d,j+z));if(a.includes(-1)||!a.includes(e)||a.some(v=>v!==e&&b[v]!==p))continue;let l=at(i,d,j-1),r=at(i,d,j+4);if(b[l]===0&&b[r]===0)candidates.push(a.filter(v=>v!==e).join(','))}if(!candidates.length)continue;b[e]=p;let open=[...fours(i,d).values()].some(v=>v.size>=2);let legal=open&&check(e)==='ok';b[e]=0;if(legal)for(let key of candidates)th.add(di+':'+key);if(th.size>=2)return '삼삼'}}return 'ok'}let old=b[i];b[i]=p;let result;if(renju&&p===1)result=check(i);else result=D.some(d=>len(i,d)>=5)?'win':'ok';b[i]=old;return result}
+// Symmetry-invariant local move features. Each side has 7 tactical features;
+// the last 5 are position/phase/color features. No move coordinates are learned.
+function moveFeatures(board,i,p){
+ const x=i%15,y=i/15|0,D=[[1,0],[0,1],[1,1],[1,-1]],read=(xx,yy)=>xx<0||xx>14||yy<0||yy>14?-1:board[yy*15+xx];
+ let out=[];
+ for(const side of [p,3-p]){
+  let bins=[0,0,0,0],open3=0,open4=0,adj=0;
+  for(const [dx,dy] of D){
+   let line=Array.from({length:11},(_,k)=>k===5?side:read(x+(k-5)*dx,y+(k-5)*dy));
+   let highest=0;
+   for(let j=1;j<=5;j++){
+    let seg=line.slice(j,j+5);if(seg.some(v=>v!==0&&v!==side))continue;
+    highest=Math.max(highest,seg.filter(v=>v===side).length);
+   }
+   if(highest>=2)bins[highest-2]++;
+   let str=line.map(v=>v===side?'1':v===0?'0':'2').join('');
+   for(let j=0;j<=5;j++){if(j<=4&&j+1<=5&&j+4>=5&&str.slice(j,j+6)==='011110'){open4++;break}}
+   if(/01110|010110|011010/.test(str.slice(1,10)))open3++;
+   if(line[4]===side)adj++;if(line[6]===side)adj++;
+  }
+  out.push(...bins.map(v=>v/4),Math.min(open3,4)/4,Math.min(open4,4)/4,adj/8);
+ }
+ let own=0,opp=0;
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(!dx&&!dy)continue;let v=read(x+dx,y+dy);own+=v===p;opp+=v===3-p}
+ out.push(own/24,opp/24,1-(Math.abs(x-7)+Math.abs(y-7))/14,Math.min(1,board.filter(Boolean).length/60),p===1?1:0);
+ return out;
+}
+function neuralScore(model,f){
+ if(!model||!Array.isArray(model.w)||!Array.isArray(model.v)||model.w.length!==12||model.v.length!==12||!model.w.every(row=>row.length===20))return 0;
+ let z=0;
+ for(let j=0;j<12;j++){let r=model.w[j],a=r[19];for(let k=0;k<19;k++)a+=r[k]*f[k];z+=model.v[j]*Math.tanh(a)}
+ return Number.isFinite(z)?Math.max(-3,Math.min(3,z)):0;
+}
+// A fixed baseline for candidate preference; used to measure the learner's
+// incremental accuracy, not as a replacement for the tactical engine.
+function basePreference(f){
+ return 1.1*f[0]+2.2*f[1]+6*f[2]+12*f[3]+2.6*f[4]+8*f[5]+0.6*f[6]+
+ .9*f[7]+2.4*f[8]+6.5*f[9]+13*f[10]+2.8*f[11]+8.5*f[12]+.5*f[13]+.4*f[14]+.4*f[15]+.45*f[16];
+}
+function trainWorker(){
+ let seed=1837;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const sigmoid=x=>1/(1+Math.exp(-Math.max(-30,Math.min(30,x))));
+ function fresh(){return {w:Array.from({length:12},()=>Array.from({length:20},()=> (rand()-.5)*.4)),v:Array.from({length:12},()=> (rand()-.5)*.3)}}
+ function forward(m,f){let h=m.w.map(r=>Math.tanh(r[19]+f.reduce((s,x,k)=>s+x*r[k],0)));return {h,z:h.reduce((s,x,j)=>s+x*m.v[j],0)}}
+ function loss(m,rows){let sum=0,correct=0;for(const r of rows){let d=r.base+(m?neuralScore(m,r.a)-neuralScore(m,r.b):0);sum+=Math.log1p(Math.exp(-d));correct+=d>0?1:d===0?.5:0}return {loss:sum/rows.length,acc:correct/rows.length}}
+ function validGame(g){
+  if(!g||!['renju','free'].includes(g.rule)||![1,2].includes(g.human_color)||!['tom','clara'].includes(g.result)||!Array.isArray(g.moves)||g.moves.length<9||g.moves.length>225)return null;
+  let b=Array(225).fill(0),winner=g.result==='tom'?g.human_color:3-g.human_color;
+  for(let t=0;t<g.moves.length;t++){let i=g.moves[t],p=t%2+1;if(!Number.isInteger(i)||i<0||i>=225||b[i])return null;let r=rules(b,i,p,g.rule==='renju');if(!['ok','win'].includes(r)||((r==='win')!==(t===g.moves.length-1))||(r==='win'&&p!==winner))return null;b[i]=p}
+  return winner;
+ }
+ function pairs(g){
+  const winner=validGame(g);if(!winner)return [];
+  let b=Array(225).fill(0),res=[];
+  for(let t=0;t<g.moves.length;t++){
+   let i=g.moves[t],p=t%2+1,renju=g.rule==='renju';
+   if(p===winner&&t>=4&&t<g.moves.length-1){
+    let a=moveFeatures(b,i,p),options=[];
+    // Do not train preference on positions with obvious immediate win/block.
+    for(let j=0;j<225;j++){if(b[j])continue;let x=j%15,y=j/15|0,near=false;for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++){let xx=x+dx,yy=y+dy;if(xx>=0&&xx<15&&yy>=0&&yy<15&&b[yy*15+xx]){near=true;break}}if(!near&&j!==i)continue;let f=moveFeatures(b,j,p);if(f[3]||f[10]){let win=rules(b,j,p,renju)==='win'||rules(b,j,3-p,renju)==='win';if(win){options=null;break}}
+     if(j!==i)options.push({j,f,s:basePreference(f)});
+    }
+    if(options){options.sort((l,r)=>r.s-l.s);let picks=options.slice(0,5);for(let k=0;k<4&&options.length>5;k++)picks.push(options[5+Math.floor(rand()*(options.length-5))]);let distinct=new Set();for(let o of picks){if(distinct.has(o.j))continue;distinct.add(o.j);if(!['ok','win'].includes(rules(b,o.j,p,renju)))continue;
+      // A pair is a noisy imitation target, not a proof that a is optimal.
+      res.push({a,b:o.f,base:basePreference(a)-o.s});
+    }}
+   }
+   b[i]=p;
+  }
+  return res;
+ }
+ onmessage=e=>{try{
+  let games=e.data.games.slice(),sets=[];for(let i=0;i<games.length;i++){let r=pairs(games[i].payload);if(r.length)sets.push(r);if(i%5===0)postMessage({progress:'기보 분석 '+(i+1)+' / '+games.length})}
+  if(sets.length<5){postMessage({result:{accepted:false,games:sets.length,reason:'유효 기보 5판 이상 필요'}});return}
+  // Split whole games to avoid leaking near-identical consecutive positions.
+  let train=[],val=[];for(let i=0;i<sets.length;i++)(i%5===0?val:train).push(...sets[i]);
+  if(train.length<25||val.length<10){postMessage({result:{accepted:false,games:sets.length,reason:'학습 가능한 착수 부족'}});return}
+  let m=fresh(),base=loss(null,val),best=null,bestLoss=base.loss;
+  for(let epoch=0;epoch<36;epoch++){
+   // Deterministic SGD, pairwise logistic loss with L2 regularization.
+   for(let i=train.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[train[i],train[j]]=[train[j],train[i]]}
+   let lr=.035/(1+epoch*.045);
+   for(const r of train){let a=forward(m,r.a),b=forward(m,r.b),d=sigmoid(-(r.base+a.z-b.z));for(let j=0;j<12;j++){let v=m.v[j],da=(1-a.h[j]*a.h[j]),db=(1-b.h[j]*b.h[j]);for(let k=0;k<19;k++)m.w[j][k]+=lr*(d*v*(da*r.a[k]-db*r.b[k])-.0008*m.w[j][k]);m.w[j][19]+=lr*(d*v*(da-db)-.0008*m.w[j][19]);m.v[j]+=lr*(d*(a.h[j]-b.h[j])-.0008*v)}}
+   if((epoch+1)%3===0){let v=loss(m,val);if(v.loss<bestLoss-.0005&&v.acc>=base.acc-.005){bestLoss=v.loss;best={model:JSON.parse(JSON.stringify(m)),metric:v,epoch:epoch+1}};if((epoch+1)%9===0)postMessage({progress:'신경망 학습 '+(epoch+1)+' / 36'})}
+  }
+  postMessage({result:{accepted:!!best,model:best?.model||null,games:sets.length,train:train.length,validation:val.length,base,metric:best?.metric||base,epochs:36,reason:best?'검증 손실 개선':'검증 개선 부족 — 기존 엔진 유지'}});
+ }catch(err){postMessage({error:String(err.message||err)})}}
+}
+
+function engine(){const N=15,D=[[1,0],[0,1],[1,1],[1,-1]],W=1e8;let b,deadline,nodes,stop,renju,cache,strong;const ok=(x,y)=>x>=0&&y>=0&&x<15&&y<15;function win(i,p){let x=i%15,y=i/15|0;return D.some(([dx,dy])=>{let n=1;for(let s of [-1,1])for(let k=1;k<15;k++){let a=x+s*k*dx,c=y+s*k*dy;if(!ok(a,c)||b[c*15+a]!==p)break;n++}return n>=5})}function score(i,p){let x=i%15,y=i/15|0,total=0,four=0,three=0;for(let [dx,dy] of D){let a='';for(let k=-5;k<=5;k++){let u=x+k*dx,v=y+k*dy;a+=k===0?'1':!ok(u,v)?'2':b[v*15+u]===p?'1':b[v*15+u]===0?'0':'2'}if(a.includes('11111'))return W;let f=0,t=0,z=0;for(let j=1;j<=5;j++){let s=a.slice(j,j+5);if(s.includes('2'))continue;let c=s.split('1').length-1;if(c===4)f++;if(c===3)t++;if(c===2)z++}if(a.includes('011110')){total+=1000000;four+=2}else if(f){total+=18000;four++}else if(/01110|010110|011010/.test(a)){total+=3500;three++}else total+=t*120+z*12}return total+(four>=2?400000:0)+(four&&three?80000:0)+(three>=2?12000:0)}function moves(p,cap){let arr=[];for(let i=0;i<225;i++)if(!b[i]){let x=i%15,y=i/15|0,near=false;for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++)if(ok(x+dx,y+dy)&&b[(y+dy)*15+x+dx]){near=true;break}if(!near)continue;let a=score(i,p),c=score(i,3-p);if(renju){if(p===1){let r=rules(b,i,1,true);if(r!=="ok"&&r!=="win")continue;if(r==="win")a=W;}if(p===2){let r=rules(b,i,1,true);if(r!=="ok"&&r!=="win")c=0;else if(r==="win")c=W;}}if(a>=W)return [{i,a,c,s:W}];arr.push({i,a,c,s:Math.max(a,c*1.12)+Math.min(a,c)*0.45+ (14-Math.abs(x-7)-Math.abs(y-7))*2})}let forced=arr.filter(m=>m.c>=W);return forced.length?forced:arr.sort((a,b)=>b.s-a.s).slice(0,cap)}function legal(i,p){return !b[i]&&(!renju||p!==1||["ok","win"].includes(rules(b,i,p,true)))}function wins(p){let a=[];for(let i=0;i<225;i++)if(!b[i]&&win(i,p)&&legal(i,p))a.push(i);return a}function vcf(p,depth,limit,avoid=null){if(Date.now()>limit||depth<=0)return -1;let own=wins(p);if(own.length)return own[0];let enemy=wins(3-p);if(enemy.length>1)return -1;let candidates=enemy.length?enemy:moves(p,24).filter(m=>m.a>=18000).map(m=>m.i);if(avoid)candidates.sort((a,b)=>Number(!!avoid[a])-Number(!!avoid[b]));for(let i of candidates){if(Date.now()>limit)return -1;if(!legal(i,p))continue;b[i]=p;let counter=wins(3-p), threats=wins(p),yes=false;if(!counter.length){if(threats.length>=2)yes=true;else if(threats.length===1){let j=threats[0];if(!legal(j,3-p))yes=true;else{b[j]=3-p;yes=vcf(p,depth-1,limit)>=0;b[j]=0}}}b[i]=0;if(yes)return i}return -1}function vct(p,depth,limit,avoid=null){if(Date.now()>limit||depth<=0)return -1;let own=wins(p);if(own.length)return own[0];let enemy=wins(3-p);if(enemy.length>1)return -1;let candidates=enemy.length?enemy:moves(p,18).filter(m=>m.a>=3500).map(m=>m.i);if(avoid)candidates.sort((a,b)=>Number(!!avoid[a])-Number(!!avoid[b]));for(let i of candidates){if(Date.now()>limit)return -1;if(!legal(i,p))continue;b[i]=p;let threats=wins(p),counter=wins(3-p),yes=false;if(!counter.length){if(threats.length>=2)yes=true;else if(threats.length===1){let j=threats[0];if(!legal(j,3-p))yes=true;else{b[j]=3-p;yes=vct(p,depth-1,limit)>=0;b[j]=0}}else if(depth>1){let open=moves(p,24).filter(m=>m.a>=1000000).map(m=>m.i);if(open.length){yes=true;for(let j=0;j<225;j++){if(Date.now()>limit){yes=false;break}if(!legal(j,3-p))continue;b[j]=3-p;let immediate=wins(3-p);let proven=false;if(!immediate.length){for(let k of open){if(!legal(k,p))continue;b[k]=p;proven=wins(p).length>=2&&!wins(3-p).length;b[k]=0;if(proven)break}}if(!proven)proven=vct(p,depth-1,limit)>=0;b[j]=0;if(!proven){yes=false;break}}}}}b[i]=0;if(yes)return i}return -1}function evaluate(p,ms){let a=0,c=0,aa=0,cc=0;for(let m of ms){a=Math.max(a,m.a);c=Math.max(c,m.c);aa+=m.a;cc+=m.c}return Math.max(-W/2,Math.min(W/2,a*1.10-c*1.15+0.12*(aa-cc)))}function search(p,d,alpha,beta,ply,ext){nodes++;if(Date.now()>deadline){stop=true;return 0}let key=b.join("")+p+":"+d+":"+ext+":"+ply;let hit=cache.get(key);if(hit!==undefined)return hit;let orig=alpha;let ms=moves(p,strong?(ply===1?16:10):(ply===1?12:8));if(!ms.length)return 0;if(ms[0].a>=W)return W-ply;if(ms.filter(m=>m.c>=W).length>1)return -W+ply+1;if(d<=0){if(ext>0&&(ms[0].c>=W||(strong&&ms.some(m=>m.a>=18000||m.c>=18000)))){d=1;ext--;if(strong&&ms[0].c<W)ms=ms.filter(m=>m.a>=18000||m.c>=18000).slice(0,6)}else return evaluate(p,ms)}let best=-W;for(let m of ms){b[m.i]=p;let v=-search(3-p,d-1,-beta,-alpha,ply+1,ext);b[m.i]=0;if(stop)return 0;best=Math.max(best,v);alpha=Math.max(alpha,v);if(alpha>=beta)break}if(best>orig&&best<beta&&cache.size<50000)cache.set(key,best);return best}onmessage=e=>{
+ let {board,p,level,renju:mode,memory={},model=null}=e.data;b=board;renju=mode;strong=level===4;cache=new Map();nodes=0;stop=false;
+ let start=Date.now();deadline=start+[200,600,1800,4000,15000][level];
+ const cap=[8,12,16,22,26][level],known=i=>Number(memory[i]||0)>0,matched=Object.keys(memory).filter(i=>known(i)&&!b[+i]).length;
+ let ms=moves(p,cap),excluded=0;
+ const send=(i,depth,reason,bonus=0,ai=false)=>postMessage({i,nodes,depth,ms:Date.now()-start,ai,bonus,matched,excluded,repeat:known(i),reason});
+ if(!ms.length){
+   // Empty board: keep the conventional central opening. Otherwise use any legal square.
+   let fallback=legal(112,p)?112:b.findIndex((v,i)=>legal(i,p));
+   if(b.some(Boolean)&&known(fallback)){let alternative=b.findIndex((v,i)=>!known(i)&&legal(i,p));if(alternative>=0){fallback=alternative;excluded=1}}
+   send(fallback,0,b.some(Boolean)?'legal-fallback':'opening');return;
+ }
+ if(ms[0].a>=W){send(ms[0].i,0,'immediate-win');return}
+ // All candidates returned by moves() are obligatory blocks if the opponent can win now.
+ if(ms[0].c>=W){
+   let i=(ms.find(m=>!known(m.i))||ms[0]).i;
+   send(i,0,'forced-defense');return;
+ }
+ // If the normal shortlist is exhausted, look for nearby legal alternatives
+ // rather than repeating a known branch just because it was ranked highest.
+ if(matched&&!ms.some(m=>!known(m.i))){
+   let wide=moves(p,225);
+   let extra=wide.filter(m=>!known(m.i)).slice(0,cap);
+   if(extra.length)ms=ms.concat(extra);
+ }
+ // Tactical proof retains precedence, but the proof search tries unremembered moves first.
+ if(level>=2){let forced=vcf(p,level===4?6:3,start+Math.floor((deadline-start)*0.22),memory);
+   if(forced>=0){send(forced,0,'proven-win');return}}
+ if(level===4){let forced=vct(p,3,start+Math.floor((deadline-start)*0.32),memory);
+   if(forced>=0){send(forced,0,'proven-win');return}}
+ // Check opponent forcing wins before enforcing avoidance. Search unfamiliar moves first.
+ if(level>=3&&ms.length>1){let limit=start+Math.floor((deadline-start)*0.45),good=[],bad=[];
+   ms.sort((a,b)=>Number(known(a.i))-Number(known(b.i))||b.s-a.s);
+   for(let m of ms){if(Date.now()>limit){good.push(m);continue}b[m.i]=p;let loss=vcf(3-p,3,Math.min(limit,Date.now()+120))>=0;b[m.i]=0;(loss?bad:good).push(m)}
+   if(good.length)ms=good;
+ }
+ const alternatives=ms.filter(m=>!known(m.i)),remembered=ms.filter(m=>known(m.i));
+ if(alternatives.length&&remembered.length){excluded=remembered.length;ms=alternatives.slice(0,cap)}
+ else if(alternatives.length)ms=alternatives.slice(0,cap);
+ // If all legal nearby candidates are remembered, search them rather than force a bad move.
+ for(let m of ms)m.nn=model&&level>=2?Math.round(neuralScore(model,moveFeatures(b,m.i,p))*220):0;
+ const penalty=m=>Math.min(2500,(memory[m.i]||0)*150);
+ ms.sort((a,b)=>(b.s-penalty(b)+b.nn)-(a.s-penalty(a)+a.nn));
+ let best=ms[0].i,depth=0,bestValue=null;
+ if(ms.length>1)for(let d=1;d<=[2,4,6,10,14][level];d++){
+   let val=-W,choice=best;
+   ms.sort((a,b)=>a.i===best?-1:b.i===best?1:(b.s+b.nn)-(a.s+a.nn));
+   for(let m of ms){b[m.i]=p;let adj=m.nn-penalty(m),bound=val>-W/2&&val<W/2?Math.min(W,-val+Math.max(0,adj)):W;let v=-search(3-p,d-1,-W,bound,1,strong?4:2);if(Math.abs(v)<W-1000)v+=adj;b[m.i]=0;if(stop)break;if(v>val){val=v;choice=m.i}}
+   if(stop)break;best=choice;depth=d;bestValue=val;if(val>W-100)break;
+ }
+ // A legal non-repeating move is not necessarily safe. If all alternatives have a
+ // searched terminal loss and time remains, check remembered branches for a better defense.
+ if(excluded&&bestValue!==null&&bestValue< -W+1000&&Date.now()<deadline){
+   for(let m of remembered){if(Date.now()>=deadline)break;b[m.i]=p;let v=-search(3-p,Math.max(0,depth-1),-W,W,1,strong?4:2);b[m.i]=0;if(stop)break;if(v>bestValue&&v> -W+1000){send(m.i,depth,'alternative-loses');return}}
+ }
+ send(best,depth,known(best)?'exhausted':matched?'avoided':'new',ms.find(m=>m.i===best)?.nn||0,!!model&&level>=2);
+}}const $=id=>document.getElementById(id),cv=$('board'),g=cv.getContext('2d');let b,h,turn,me,done,busy,worker;let experience={};let learned=false;const keyFor=(board,p,mode)=>mode+':'+p+':'+board.join('');
+const maps=Array.from({length:8},(_,t)=>Array.from({length:225},(_,i)=>{let x=i%15,y=i/15|0;if(t>=4)x=14-x;for(let j=0;j<t%4;j++)[x,y]=[14-y,x];return y*15+x}));
+function variants(key){let prefix=key.slice(0,-225),board=key.slice(-225);return maps.map(map=>{let a=[];map.forEach((j,i)=>a[j]=board[i]);return prefix+a.join('')})}
+function canonical(key,i){let keys=variants(key),best=keys.slice().sort()[0];return [best,Math.min(...maps.filter((_,t)=>keys[t]===best).map(m=>m[i]))]}
+function merge(incoming){if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('invalid');for(let [k,v] of Object.entries(incoming)){if(!/^(renju|free):[12]:[012]{225}$/.test(k)||!v||typeof v!=='object'||Array.isArray(v))continue;for(let [i,n] of Object.entries(v)){if(!/^\d{1,3}$/.test(i)||+i>224||k.slice(-225)[+i]!=='0'||!Number.isInteger(n)||n<1||n>20)continue;let [key,j]=canonical(k,+i),entry=experience[key]||(experience[key]={});entry[j]=Math.max(entry[j]||0,n)}}}
+function lookup(key){let keys=variants(key),best=keys.slice().sort()[0],entry=experience[best]||{},out={};for(let i=0;i<225;i++){let j=Math.min(...maps.filter((_,t)=>keys[t]===best).map(m=>m[i]));if(entry[j])out[i]=entry[j]}return out}
+for(let storageKey of ['clara-gomoku-v4','clara-gomoku-v5'])try{merge(JSON.parse(localStorage.getItem(storageKey)||'{}'))}catch(e){}
+merge({"renju:2:000000000000000000000000000000000000000000000000000000000000000000020000000000000110200000000022211000000000002112100000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"66":1},"renju:2:000000000000000000000000000000000000000000000000000000000000000000220000000000000110200000000022211000000000002112100000000000100010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"146":1},"renju:2:000000000000000000000000000000000000000000000000000000000000000000220000000000000110200000000022211000000000002112100000000001100010000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000":{"92":1},"renju:2:000000000000000000000000000000000000000000000000000000000000000000220000000000000110200000002122211000000000002112100000000001100010000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000":{"83":1},"renju:2:000000000000000000000000000000000000000000000000000000000000000000220000000000000112200000002122211000000000002112100000000001110010000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000":{"142":2},"renju:2:000000000000000000000000000000000000000000000000000000000000000000220000000000000112200000002122211000000000002112100000000011110010000000000020002000000000000000000000000000000000000000000000000000000000000000000000000000000":{"128":2},"renju:2:000000000000000000000000000000000000000000000000000001000000000000022000000000000112000000001222212000000000212112000000000111021000000000211112000000000200000000000000000000000000000000000000000000000000000000000000000000000":{"122":1},"renju:2:000000000000000000000000000000000000000000000000000001000000000000022000000000000112000000001222212000000000212112000000002111021000000000211112000000000210000000000000000000000000000000000000000000000000000000000000000000000":{"169":1},"renju:2:000000000000000000000000000000000000000000000000000001000000000000022000000000000112000000001222212000000000212112000000002111021000000000211112000000000210010000000000020000000000000000000000000000000000000000000000000000000":{"173":1},"renju:2:000000000000000000000000000000000000000000000000000001000000000000022000000000000112000000001222212000000000212112000000002111121000000000211112000000000210010000000000020002000000000000000000000000000000000000000000000000000":{"168":1},"renju:2:000000000000000000000000000000000000000000000000000001000000000000022000000000000112000000001222212000000000212112000000002111121000000000211112000000000210010000000000220102000000000000000000000000000000000000000000000000000":{"156":2},"renju:2:000000000000000000000000000000000000000000000000000001000000000000022000000000000112000000001222212000000000212112000000002111121000000000211112000000000211210000000000220102000000000000000000000000000000000000000000000000000":{"107":2},"renju:2:000000000000000000000000100000000000000200000000000000200000000000002200000000000201200000000000201100000000021111200000000001001100000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"40":1},"renju:2:000000000000000000000000100000000000000220000000000000200000000000002200000000000211200000000000201100000000021111200000000001001100000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"26":1},"renju:2:000000000000100000000000102000000000000220000000000000200000000000002200000000000211200000000000201100000000021111200000000001001100000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"127":1},"renju:2:000000000000100000000000102000000000000220000000000000200000000000002200000000000211200000000000211100000000021111200000000001021100000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"139":1},"renju:2:000000000000100000000000102000000000000220000000000000200000000000012200000000000211200000000000211100000000021111200000000001021100000000020002000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"52":2},"renju:2:000000000000100000000000102000000000000220000000000020200000000000012200000000000211200000000000211100000000021111210000000001021100000000020002000000000000000000000000000000000000000000000000000000000000000000000000000000000":{"51":2}});
+function memoryStatus(note=''){ $('memory').textContent=`경험 기억 ${Object.keys(experience).length}개 · ${note||'회전·대칭 학습 / 기기 저장'}`;}
+function saveMemory(){try{merge(JSON.parse(localStorage.getItem('clara-gomoku-v5')||'{}'));localStorage.setItem('clara-gomoku-v5',JSON.stringify(experience));memoryStatus()}catch(e){memoryStatus('저장 실패 — 내보내기 권장')}}
+// Full lost-game branch memory. A loss path is not proof that every move was bad.
+const replayedLossIds=new Set();
+let importedLossGames=0;
+function rememberLoss(game,live=false){
+ if(!game||game.result!=='tom'||![1,2].includes(game.human_color)||!['renju','free'].includes(game.rule)||!Array.isArray(game.moves)||game.moves.length<9||game.moves.length>225)return null;
+ let replay=Array(225).fill(0),choices=[];
+ for(let j=0;j<game.moves.length;j++){
+   let i=game.moves[j],p=j%2+1;
+   if(!Number.isInteger(i)||i<0||i>=225||replay[i])return null;
+   let result=rules(replay,i,p,game.rule==='renju');
+   if(!['ok','win'].includes(result)||((result==='win')!==(j===game.moves.length-1))||(result==='win'&&p!==game.human_color))return null;
+   // Do not avoid the empty-board opening: center is the conventional first move.
+   if(j>0&&p!==game.human_color)choices.push({key:keyFor(replay,p,game.rule),i});
+   replay[i]=p;
+ }
+ let changed=false;
+ choices.forEach(({key,i},j)=>{
+   let [k,m]=canonical(key,i),entry=experience[k]||(experience[k]={}),old=entry[m]||0;
+   // All branches are marked. Last two get higher severity; only a new local
+   // loss increments counters. Cloud replay uses max so polling never inflates them.
+   let weight=j>=choices.length-2?2:1;
+   let value=live?Math.min(20,old+weight):Math.max(old,weight);
+   if(value!==old){entry[m]=value;changed=true}
+ });
+ return changed;
+}
+function importLossRecords(records){
+ let changed=false;
+ for(let row of records){
+   if(!row||row.payload?.result!=='tom'||!row.id||replayedLossIds.has(row.id))continue;
+   let result=rememberLoss(row.payload);replayedLossIds.add(row.id);if(result===null)continue;if(result)changed=true;importedLossGames++;
+ }
+ if(changed)saveMemory();
+ // Keep per-move avoidance details visible; cloud polling must not erase them.
+ if(!busy&&!h.length)$('avoidState').textContent='패배 기보 '+importedLossGames+'판 반영 · 다음 일치 위치에서 회피';
+}
+function learnLoss(){if(learned)return;learned=true;
+ rememberLoss({result:'tom',human_color:me,rule:$('rule').value,moves:h.slice()},true);saveMemory();
+ $('avoidState').textContent='이번 패배 기보의 전체 Clara 착수 경로 기억 완료';
+}
+const coord=i=>i>=0&&i<225?String.fromCharCode(65+i%15)+(1+(i/15|0)):'—';
+function avoidanceMessage(r){
+ let prefix='패배 경로 일치 '+(r.matched||0)+'곳';
+ let reason={'immediate-win':'즉시 승리 최우선','forced-defense':'필수 방어 우선','proven-win':'필승 탐색 우선','alternative-loses':'대체수의 강제 패배 확인, 기존수 재검토','exhausted':'안전 후보 부족으로 기존수 허용','avoided':'다른 착수 선택','new':'새로운 상황','opening':'중앙 첫수 유지','legal-fallback':'합법수 선택'}[r.reason]||'탐색 완료';
+ return prefix+' · '+(r.excluded?'후보 '+r.excluded+'곳 제외 · ':'')+(r.repeat?'기존수 재선택: ':'')+reason+' · '+coord(r.i);
+}
+$('exportMemory').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(experience)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='clara-experience-v5.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('importMemory').onclick=()=>$('memoryFile').click();$('memoryFile').onchange=async e=>{try{merge(JSON.parse(await e.target.files[0].text()));saveMemory()}catch(err){memoryStatus('가져오기 실패')}e.target.value=''};
+function draw(){g.clearRect(0,0,600,600);g.strokeStyle='#674b2b';for(let i=0;i<15;i++){let a=34+i*38;g.beginPath();g.moveTo(34,a);g.lineTo(566,a);g.moveTo(a,34);g.lineTo(a,566);g.stroke()}for(let x of [3,7,11])for(let y of [3,7,11]){g.beginPath();g.arc(34+x*38,34+y*38,3,0,7);g.fillStyle='#674b2b';g.fill()}b.forEach((p,i)=>{if(!p)return;let x=34+i%15*38,y=34+(i/15|0)*38,r=g.createRadialGradient(x-5,y-6,2,x,y,17);r.addColorStop(0,p===1?'#666':'#fff');r.addColorStop(1,p===1?'#111':'#ccc');g.fillStyle=r;g.beginPath();g.arc(x,y,17,0,7);g.fill();if(i===h[h.length-1]){g.fillStyle='#d34a38';g.beginPath();g.arc(x,y,4,0,7);g.fill()}});if($("marks").checked&&$("rule").value==="renju"&&turn===1&&!done){for(let i=0;i<225;i++)if(!b[i]&&!["ok","win"].includes(rules(b,i,1,true))){let x=34+i%15*38,y=34+(i/15|0)*38;g.strokeStyle="#b52b32";g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.stroke()}}}function won(i,p){return [[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>{let n=1;for(let s of [-1,1])for(let k=1;k<15;k++){let x=i%15+s*k*dx,y=(i/15|0)+s*k*dy;if(x<0||x>=15||y<0||y>=15||b[y*15+x]!==p)break;n++}return n>=5})}function place(i){if(i<0){done=true;$("status").textContent="착수 가능 위치 없음";return}if(b[i]||done)return;let result=rules(b,i,turn,$("rule").value==="renju");if(!["ok","win"].includes(result)){$("status").textContent="금수: "+result;return;}b[i]=turn;h.push(i);draw();if(result==="win"){done=true;if(turn===me)learnLoss();recordGame(turn===me?"tom":"clara");draw();$('status').textContent=turn===me?'승리했습니다!':'컴퓨터 승리';return}if(h.length===225){done=true;recordGame('draw');$('status').textContent='무승부';return}turn=3-turn;draw();next()}function next(){if(done)return;if(turn===me){$('status').textContent='당신의 차례';return}let recalled=lookup(keyFor(b,turn,$('rule').value));memoryStatus(Object.keys(recalled).length?'경험 일치 '+Object.keys(recalled).length+'수':'새로운 상황');busy=true;$('status').textContent='컴퓨터 수읽기 중…';let url=URL.createObjectURL(new Blob([rules.toString()+';'+moveFeatures.toString()+';'+neuralScore.toString()+';('+engine.toString()+')()'],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);worker.onmessage=e=>{let r=e.data;worker.terminate();worker=null;busy=false;$('avoidState').textContent=avoidanceMessage(r);$('stats').textContent=`탐색 깊이 ${r.depth} · ${r.nodes.toLocaleString()} 노드 · ${(r.ms/1000).toFixed(2)}초`+(r.ai?` · AI ${r.bonus>=0?'+':''}${r.bonus}`:'');place(r.i)};worker.onerror=()=>{busy=false;done=true;$('status').textContent='엔진 오류 — 새 게임을 시작하세요'};worker.postMessage({board:b,p:turn,level:+$('level').value,renju:$('rule').value==='renju',memory:recalled,model:$('useAI').checked?activeModel:null})}function cancel(){if(worker)worker.terminate();worker=null;busy=false}function reset(){cancel();learned=false;memoryStatus();b=Array(225).fill(0);h=[];turn=1;me=+$('side').value;done=false;$('stats').textContent='';$('avoidState').textContent='패배 경로 회피 준비';draw();next()}cv.onclick=e=>{if(busy||done||turn!==me)return;let r=cv.getBoundingClientRect(),x=Math.round(((e.clientX-r.left)*600/r.width-34)/38),y=Math.round(((e.clientY-r.top)*600/r.height-34)/38);if(x>=0&&x<15&&y>=0&&y<15)place(y*15+x)};$('reset').onclick=reset;$('side').onchange=reset;$('rule').onchange=reset;$('marks').onchange=draw;$('undo').onclick=()=>{if(done)return;cancel();if(!h.length){next();return}do{b[h.pop()]=0}while(h.length&&((h.length%2?2:1)!==me));turn=h.length%2?2:1;done=false;draw();next()};let activeModel=null;reset();saveMemory();
+const cloudURL='https://fudtyrfcltxrffultgnz.supabase.co';
+const cloudKey='sb_publishable_wwaedN6MGVJpjpO1ahOY4A_yQw0m-m_';
+const cloudStatus=t=>$('cloudState').textContent=t;
+const deviceKey='clara-cloud-device-v1', queueKey='clara-cloud-games-v1';
+let device=localStorage.getItem(deviceKey)||crypto.randomUUID();localStorage.setItem(deviceKey,device);
+let pending=JSON.parse(localStorage.getItem(queueKey)||'[]'), client=null, cloudUser=null, syncing=false, cloudCount=0;
+function refreshPending(){try{pending=JSON.parse(localStorage.getItem(queueKey)||'[]')}catch(e){}}
+importLossRecords(pending);
+function recordGame(result){try{let game={id:crypto.randomUUID(),played_at:new Date().toISOString(),payload:{version:'9.1',rule:$('rule').value,human_color:me,level:+$('level').value,moves:h.slice(),result}};refreshPending();pending.push(game);localStorage.setItem(queueKey,JSON.stringify(pending));cloudStatus('기기 저장 · 동기화 대기 '+pending.length+'판');syncCloud()}catch(e){cloudStatus('기보 저장 실패: '+e.message)}}
+async function syncCloud(){if(!cloudUser||syncing)return;syncing=true;const uid=cloudUser.id;try{
+let {data,error}=await client.from('gomoku_experience').select('payload').eq('user_id',uid);if(error)throw error;for(let row of data)merge(row.payload);saveMemory();
+let r=await client.from('gomoku_experience').upsert({user_id:uid,device_id:device,payload:JSON.parse(JSON.stringify(experience))});if(r.error)throw r.error;
+refreshPending();let batch=pending.slice();if(batch.length){r=await client.from('gomoku_games').upsert(batch.map(g=>({...g,user_id:uid})));if(r.error)throw r.error;let ids=new Set(batch.map(g=>g.id));refreshPending();pending=pending.filter(g=>!ids.has(g.id));localStorage.setItem(queueKey,JSON.stringify(pending))}
+r=await client.from('gomoku_games').select('id',{count:'exact',head:true}).eq('user_id',uid);if(r.error)throw r.error;cloudCount=r.count;let totals={tom:0,clara:0,draw:0},versions=Object.create(null),records=[];for(let offset=0;offset<cloudCount;offset+=500){let q=await client.from('gomoku_games').select('id,played_at,payload').eq('user_id',uid).order('id').range(offset,offset+499);if(q.error)throw q.error;for(let row of q.data){records.push(row);let p=row.payload||{},v=String(p.version||'unknown');if(!Object.hasOwn(totals,p.result))continue;totals[p.result]++;let t=versions[v]||(versions[v]={tom:0,clara:0,draw:0});t[p.result]++}}$('matchStats').textContent=`Tom ${totals.tom}승 · Clara ${totals.clara}승 · 무승부 ${totals.draw}`;$('versionStats').textContent=Object.entries(versions).map(([v,t])=>`v${v}: Tom ${t.tom} / Clara ${t.clara} / 무 ${t.draw}`).join(' · ');importLossRecords(records);receiveGames(uid,records);cloudStatus('Cloud connected · 경험 '+Object.keys(experience).length+'개 · 기보 '+cloudCount+'판 · 대기 '+pending.length+'판');
+}catch(e){cloudStatus('Sync error · 기기 기록 유지: '+e.message)}finally{syncing=false}}
+async function connectCloud(u){resetAI();cloudUser=u;$('cloudForm').hidden=true;await syncCloud()}
+$('cloudForm').onsubmit=async e=>{e.preventDefault();try{if(!client)throw Error('Cloud library unavailable');let f=new FormData(e.target);let {data,error}=await client.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});e.target.reset();if(error)throw error;await connectCloud(data.user)}catch(e){cloudStatus(e.message)}};
+$('cloudSync').onclick=syncCloud;$('cloudOut').onclick=async()=>{if(syncing)return;await syncCloud();if(pending.length)return cloudStatus('미전송 기보가 있습니다. 다시 동기화하세요.');cloudUser=null;resetAI();$('matchStats').textContent='로그인 후 대국 통계 표시';$('versionStats').textContent='';await client?.auth.signOut();$('cloudForm').hidden=false;cloudStatus('Local mode')};
+let trainJob=null,trainTimer=null,availableGames=[],dataSignature='',finishedSignature='',aiOwner=null;
+const aiText=t=>$('aiProgress').textContent=t;
+const aiKey=uid=>'clara-gomoku-ai-v9:'+uid;
+function resetAI(){if(trainJob){trainJob.terminate();trainJob=null}clearTimeout(trainTimer);activeModel=null;availableGames=[];dataSignature='';finishedSignature='';aiOwner=null;$('trainAI').disabled=true;aiText('로그인하면 저장 기보를 학습합니다.');$('aiMetrics').textContent='19개 입력 · 은닉층 12개 · 가중치 252개'}
+function showTraining(r){
+ if(!r){return}
+ const pct=x=>(x*100).toFixed(1)+'%';
+ activeModel=r.accepted?r.model:null;
+ aiText(r.accepted?'학습 완료 · 검증 통과 · 다음 착수부터 적용 · 패배 경로 회피 별도':('학습 완료 · '+r.reason));
+ $('aiMetrics').textContent=(r.games||0)+'판'+(r.train?' · 학습 쌍 '+r.train+' · 검증 쌍 '+r.validation+' · 검증 선호도 '+pct(r.base.acc)+' → '+pct(r.metric.acc)+' · 손실 '+r.base.loss.toFixed(3)+' → '+r.metric.loss.toFixed(3):'')+' · '+(r.accepted?'가중치 252개 저장':'기존 전술 엔진 유지');
+}
+function receiveGames(uid,records){
+ if(!cloudUser||cloudUser.id!==uid)return;
+ let ownerChanged=aiOwner!==uid;aiOwner=uid;
+ // Train from the latest 250 completed games. Stable order makes weights reproducible.
+ availableGames=records.filter(x=>x?.payload&&['tom','clara'].includes(x.payload.result)).sort((a,b)=>String(a.played_at).localeCompare(String(b.played_at))||String(a.id).localeCompare(String(b.id))).slice(-250);
+ let sig=availableGames.map(x=>x.id).join('|');
+ if(ownerChanged){try{let old=JSON.parse(localStorage.getItem(aiKey(uid))||'null');if(old?.signature===sig&&old.result){finishedSignature=sig;showTraining(old.result)}}catch(e){}}
+ dataSignature=sig;
+ $('trainAI').disabled=!!trainJob||!availableGames.length;
+ if(!availableGames.length){aiText('승패가 기록된 기보가 아직 없습니다.');return}
+ if(finishedSignature===sig||trainJob)return;
+ clearTimeout(trainTimer);trainTimer=setTimeout(()=>startTraining(false),300);
+}
+function startTraining(force){
+ if(!aiOwner||!availableGames.length||trainJob||(!force&&finishedSignature===dataSignature))return;
+ if(busy&&!force){clearTimeout(trainTimer);trainTimer=setTimeout(()=>startTraining(false),1200);return}
+ let uid=aiOwner,sig=dataSignature;aiText('기보 '+availableGames.length+'판 분석 준비 중…');$('trainAI').disabled=true;
+ try{
+  let u=URL.createObjectURL(new Blob([rules.toString()+';'+moveFeatures.toString()+';'+neuralScore.toString()+';'+basePreference.toString()+';('+trainWorker.toString()+')()'],{type:'text/javascript'}));
+  let job=new Worker(u);URL.revokeObjectURL(u);trainJob=job;
+  function finish(){job.terminate();if(trainJob===job)trainJob=null;$('trainAI').disabled=!availableGames.length}
+  job.onmessage=e=>{if(trainJob!==job||aiOwner!==uid)return;let d=e.data;if(d.progress){aiText(d.progress);return}finish();if(d.error){aiText('학습 오류 · 기존 엔진 유지: '+d.error);return}if(d.result){finishedSignature=sig;showTraining(d.result);try{localStorage.setItem(aiKey(uid),JSON.stringify({signature:sig,result:d.result}))}catch(e){aiText('학습 완료 · 기기 저장 실패 (현재 탭에만 적용)')}if(sig!==dataSignature)startTraining(false)}};
+  job.onerror=()=>{if(trainJob!==job)return;finish();aiText('학습 오류 · 기존 엔진 유지')};
+  job.postMessage({games:availableGames});
+ }catch(e){$('trainAI').disabled=false;aiText('학습 시작 실패: '+e.message)}
+}
+$('trainAI').onclick=()=>startTraining(true);
+
+(async()=>{try{client=supabase.createClient(cloudURL,cloudKey);let {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await connectCloud(data.session.user)}catch(e){cloudStatus('Cloud unavailable: '+e.message)}})();setInterval(()=>{if(document.visibilityState==='visible')syncCloud()},10000);window.addEventListener('focus',syncCloud);
+</script></html>
