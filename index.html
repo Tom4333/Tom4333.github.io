@@ -1,1 +1,211 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tom's Digital Workshop</title><style> *{box-sizing:border-box}body{margin:0;background:#101c28;color:#edf4fa;font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:48px 24px}header{border-bottom:1px solid #405363;padding-bottom:28px}small{color:#8dd6c6;letter-spacing:2px}h1{font-size:clamp(32px,6vw,58px);line-height:1.1;margin:18px 0}p{color:#b9c9d6}h2{font-size:16px;color:#8dd6c6;margin-top:36px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.tile{display:block;background:#213344;border:1px solid #405363;border-radius:12px;padding:24px;color:inherit;text-decoration:none}.tile:hover:is(a){border-color:#8dd6c6;background:#294657}.tile b{font-size:20px}.tile p{margin:8px 0}.pending{opacity:.65}.tag{font-size:12px;color:#8dd6c6}footer{margin-top:48px;border-top:1px solid #405363;padding-top:20px;color:#b9c9d6}.version{display:block;padding:12px;margin-top:10px;border:1px solid #405363;border-radius:8px;color:inherit;text-decoration:none}.version:hover{border-color:#8dd6c6;background:#294657}.version span{display:block;font-size:12px;color:#8dd6c6}.version strong{font-size:14px}</style></head><body><main><header><small>PERSONAL DIGITAL WORKSHOP</small><h1>Tom's Digital Workshop</h1><p>Learn · Build · Interact</p><p>게임, 공학 계산 도구, 그리고 AI 실험을 위한 개인 연구실입니다.</p></header><h2>GAMES & AI</h2><div class="grid"><div class="tile"><b>● CLARA Gomoku Lab</b><p>Play · Remember · Learn · Improve</p><a class="version" href="omok-v9.2.html"><strong>v9.2 — Tactical Adaptation</strong><span>심층 VCF · 공격 패턴 학습 · 빠른 수읽기 →</span></a></div><div class="tile pending"><b>AI Laboratory</b><p>신경망 및 탐색 알고리즘</p><span class="tag">준비 중</span></div></div><h2>MUSIC</h2><div class="grid"><a class="tile" href="songbook.html"><b>My Guitar Songbook</b><p>애창곡 검색 및 기타 코드 링크</p><span class="tag">Open songbook →</span></a><a class="tile" href="music.html"><b>The Musical Nomad</b><p>음악 감상, 발견, 그리고 이야기</p><span class="tag">Listen · Discover · Discuss →</span></a></div><h2>LANGUAGE & LEARNING</h2><div class="grid"><a class="tile" href="english.html"><b>English Lab</b><p>Learn English through film and television.</p><span class="tag">Discover · Practice · Review →</span></a><a class="tile" href="word-awakening.html"><b>Word Awakening</b><p>Wake up the words you already know.</p><span class="tag">200 words · Recall · Word Flash →</span></a></div><h2>ENGINEERING & UTILITIES</h2><div class="grid"><div class="tile pending"><b>Date Calculator</b><p>날짜 및 기간 계산</p><span class="tag">준비 중</span></div><div class="tile pending"><b>Frame Analysis</b><p>2D 구조해석</p><span class="tag">준비 중</span></div><div class="tile pending"><b>Settlement</b><p>압밀침하 및 압밀시간</p><span class="tag">준비 중</span></div><div class="tile pending"><b>FIDIC Tools</b><p>계약 및 청구 기한 계산</p><span class="tag">준비 중</span></div></div><footer>Personal projects · Built with AI · Since 2026</footer></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tom's Digital Workshop</title><style> *{box-sizing:border-box}body{margin:0;background:#101c28;color:#edf4fa;font:16px/1.6 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:48px 24px}header{border-bottom:1px solid #405363;padding-bottom:28px}small{color:#8dd6c6;letter-spacing:2px}h1{font-size:clamp(32px,6vw,58px);line-height:1.1;margin:18px 0}p{color:#b9c9d6}h2{font-size:16px;color:#8dd6c6;margin-top:36px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.tile{display:block;background:#213344;border:1px solid #405363;border-radius:12px;padding:24px;color:inherit;text-decoration:none}.tile:hover:is(a){border-color:#8dd6c6;background:#294657}.tile b{font-size:20px}.tile p{margin:8px 0}.pending{opacity:.65}.tag{font-size:12px;color:#8dd6c6}footer{margin-top:48px;border-top:1px solid #405363;padding-top:20px;color:#b9c9d6}.version{display:block;padding:12px;margin-top:10px;border:1px solid #405363;border-radius:8px;color:inherit;text-decoration:none}.version:hover{border-color:#8dd6c6;background:#294657}.version span{display:block;font-size:12px;color:#8dd6c6}.version strong{font-size:14px}/* API cost monitor — retains the existing Workshop palette */
+.cost-panel{margin-top:26px;background:#213344;border:1px solid #405363;border-radius:12px;padding:20px 24px}
+.cost-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.cost-head h2{font-size:19px;color:#edf4fa;margin:0 0 3px;letter-spacing:0}
+.cost-sub{font-size:13px;color:#b9c9d6;margin:0}
+.cost-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cost-button{font:600 13px/1.4 system-ui,sans-serif;color:#8dd6c6;background:#101c28;border:1px solid #657b8b;border-radius:7px;padding:8px 11px;text-decoration:none;cursor:pointer}
+.cost-button:hover{border-color:#8dd6c6}.cost-button:disabled{opacity:.5;cursor:wait}
+.cost-button:focus-visible,.cost-panel a:focus-visible,.cost-panel summary:focus-visible{outline:2px solid #8dd6c6;outline-offset:3px}
+.cost-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 12px}
+.cost-metric{background:#101c28;border:1px solid #405363;border-radius:8px;padding:12px;min-width:0}
+.cost-metric span{display:block;color:#b9c9d6;font-size:12px}
+.cost-metric strong{font-size:clamp(17px,2.5vw,26px);font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cost-metric:first-child strong{color:#8dd6c6}
+.cost-budget-label{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#b9c9d6}
+.cost-progress{height:8px;background:#101c28;border-radius:6px;overflow:hidden;margin:8px 0}
+.cost-progress>div{width:0;height:100%;background:#8dd6c6;transition:width .25s ease}
+.cost-progress>div.warn{background:#eec478}.cost-progress>div.over{background:#ec8d85}
+.cost-note{font-size:12px;color:#b9c9d6;margin:6px 0 0}
+.cost-note a,.cost-panel summary{color:#8dd6c6}
+.cost-status{font-size:13px;color:#b9c9d6;margin:10px 0 0;min-height:1.5em}
+.cost-status.error{color:#f2bd9a}
+.cost-details{border-top:1px solid #405363;margin-top:14px;padding-top:12px;font-size:13px}
+.cost-details summary{cursor:pointer;font-weight:600}
+.cost-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.cost-detail-grid>div{background:#101c28;border-radius:7px;padding:10px}
+.cost-detail-grid span{display:block;color:#b9c9d6;font-size:12px}
+.cost-detail-grid strong{font-variant-numeric:tabular-nums;font-size:16px;overflow-wrap:anywhere}
+.cost-panel [hidden]{display:none!important}
+@media(max-width:520px){.cost-panel{padding:16px}.cost-metrics{gap:7px}.cost-metric{padding:9px 7px}.cost-metric span{font-size:11px}.cost-metric strong{font-size:16px}.cost-head{gap:10px}.cost-sub{font-size:12px}}
+@media(max-width:350px){.cost-metrics{grid-template-columns:1fr}.cost-metric strong{font-size:20px}}
+</style></head><body><main><header><small>PERSONAL DIGITAL WORKSHOP</small><h1>Tom's Digital Workshop</h1><p>Learn · Build · Interact</p><p>게임, 공학 계산 도구, 그리고 AI 실험을 위한 개인 연구실입니다.</p></header>
+<section class="cost-panel" aria-labelledby="apiCostHeading">
+  <div class="cost-head">
+    <div><h2 id="apiCostHeading">OpenAI API Usage &amp; Cost</h2><p class="cost-sub">전체 조직 · 실제 사용 비용 (USD, UTC 기준)</p></div>
+    <div class="cost-buttons">
+      <button class="cost-button" type="button" id="apiCostRefresh" disabled>↻ Refresh</button>
+      <a class="cost-button" href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">OpenAI ↗</a>
+    </div>
+  </div>
+  <div class="cost-metrics">
+    <div class="cost-metric"><span id="apiMonthLabel">이번 달 누적</span><strong id="apiMonth">—</strong></div>
+    <div class="cost-metric"><span>오늘</span><strong id="apiToday">—</strong></div>
+    <div class="cost-metric"><span>최근 30일</span><strong id="api30Days">—</strong></div>
+  </div>
+  <div class="cost-budget-label"><span>월간 관리 예산 <b id="apiBudget">$10.00</b></span><span id="apiBudgetSummary">사용률 — · 잔여 —</span></div>
+  <div class="cost-progress" id="apiProgress" role="progressbar" aria-label="월간 관리 예산 사용률" aria-valuemin="0" aria-valuemax="100" aria-valuetext="사용량 없음"><div id="apiProgressFill"></div></div>
+  <p class="cost-note">예산은 표시용 기준이며 API 차단 한도와 별개입니다. OpenAI 집계는 지연될 수 있습니다.</p>
+  <p class="cost-status" id="apiCostStatus" role="status" aria-live="polite">로그인 및 연결 확인 중…</p>
+  <p class="cost-note" id="apiCostLogin" hidden><a href="english.html">English Lab에서 로그인</a> 후 Workshop으로 돌아오세요.</p>
+  <details class="cost-details">
+    <summary>English Lab · 이번 달 AI 기능별 추정 비용</summary>
+    <div class="cost-detail-grid">
+      <div><span>AI Sorting</span><strong id="apiSortEstimate">—</strong></div>
+      <div><span>AI Explain</span><strong id="apiExplainEstimate">—</strong></div>
+    </div>
+    <p class="cost-note" id="apiEstimateStatus" role="status">Supabase 동기화된 사용 기록 기반 · 실제 청구액과 다를 수 있음.</p>
+  </details>
+</section>
+<h2>GAMES & AI</h2><div class="grid"><div class="tile"><b>● CLARA Gomoku Lab</b><p>Play · Remember · Learn · Improve</p><a class="version" href="omok-v9.2.html"><strong>v9.2 — Tactical Adaptation</strong><span>심층 VCF · 공격 패턴 학습 · 빠른 수읽기 →</span></a></div><div class="tile pending"><b>AI Laboratory</b><p>신경망 및 탐색 알고리즘</p><span class="tag">준비 중</span></div></div><h2>MUSIC</h2><div class="grid"><a class="tile" href="songbook.html"><b>My Guitar Songbook</b><p>애창곡 검색 및 기타 코드 링크</p><span class="tag">Open songbook →</span></a><a class="tile" href="music.html"><b>The Musical Nomad</b><p>음악 감상, 발견, 그리고 이야기</p><span class="tag">Listen · Discover · Discuss →</span></a></div><h2>LANGUAGE & LEARNING</h2><div class="grid"><a class="tile" href="english.html"><b>English Lab</b><p>Learn English through film and television.</p><span class="tag">Discover · Practice · Review →</span></a><a class="tile" href="word-awakening.html"><b>Word Awakening</b><p>Wake up the words you already know.</p><span class="tag">200 words · Recall · Word Flash →</span></a></div><h2>ENGINEERING & UTILITIES</h2><div class="grid"><div class="tile pending"><b>Date Calculator</b><p>날짜 및 기간 계산</p><span class="tag">준비 중</span></div><div class="tile pending"><b>Frame Analysis</b><p>2D 구조해석</p><span class="tag">준비 중</span></div><div class="tile pending"><b>Settlement</b><p>압밀침하 및 압밀시간</p><span class="tag">준비 중</span></div><div class="tile pending"><b>FIDIC Tools</b><p>계약 및 청구 기한 계산</p><span class="tag">준비 중</span></div></div><footer>Personal projects · Built with AI · Since 2026</footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://fudtyrfcltxrffultgnz.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_wwaedN6MGVJpjpO1ahOY4A_yQw0m-m_';
+  const MONTHLY_BUDGET = 10; // display-only threshold, not an enforced limit
+  const $ = id => document.getElementById(id);
+  const refreshButton = $('apiCostRefresh');
+  let client, activeUser = null, revision = 0, busy = false;
+  const money = n => {
+    const digits = Math.abs(n) >= 1 || n === 0 ? 2 : Math.abs(n) >= 0.0001 ? 4 : 6;
+    if (n !== 0 && Math.abs(n) < 0.0000005) return (n < 0 ? '−' : '') + '< $0.000001';
+    return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:digits,maximumFractionDigits:digits}).format(n);
+  };
+  const monthStart = () => {
+    const d = new Date();
+    return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)).toISOString();
+  };
+  function status(t, error=false) {
+    $('apiCostStatus').textContent=t;
+    $('apiCostStatus').classList.toggle('error',error);
+  }
+  function clearActual(){
+    for (const id of ['apiMonth','apiToday','api30Days']) $(id).textContent='—';
+    $('apiMonthLabel').textContent='이번 달 누적';
+    $('apiBudget').textContent=money(MONTHLY_BUDGET);
+    $('apiBudgetSummary').textContent='사용률 — · 잔여 —';
+    $('apiProgressFill').style.width='0%';
+    $('apiProgressFill').className='';
+    $('apiProgress').removeAttribute('aria-valuenow');
+    $('apiProgress').setAttribute('aria-valuetext','사용량 확인 전');
+  }
+  function clearEstimates(){
+    $('apiSortEstimate').textContent=$('apiExplainEstimate').textContent='—';
+    $('apiEstimateStatus').textContent='Supabase 동기화된 사용 기록 기반 · 실제 청구액과 다를 수 있음.';
+  }
+  function showActual(data) {
+    if (!data || data.currency !== 'usd' || data.timezone !== 'UTC' ||
+        !['month_usd','today_usd','last_30_days_usd'].every(k=>typeof data[k]==='number' && Number.isFinite(data[k])) ||
+        !/^\d{4}-\d{2}$/.test(data.month) || !Number.isFinite(Date.parse(data.fetched_at))) throw Error('invalid cost response');
+    const m=data.month_usd, p=m/MONTHLY_BUDGET*100, progress=Math.min(100,Math.max(0,p));
+    $('apiMonthLabel').textContent=data.month+' 누적';
+    $('apiMonth').textContent=money(m);
+    $('apiToday').textContent=money(data.today_usd);
+    $('api30Days').textContent=money(data.last_30_days_usd);
+    const percent=Math.max(0,p).toFixed(2)+'%';
+    $('apiBudgetSummary').textContent='사용률 '+percent+' · '+(m>MONTHLY_BUDGET?'초과 '+money(m-MONTHLY_BUDGET):'잔여 '+money(MONTHLY_BUDGET-m));
+    $('apiProgressFill').style.width=progress+'%';
+    $('apiProgressFill').className=p>=100?'over':p>=80?'warn':'';
+    $('apiProgress').setAttribute('aria-valuenow',String(progress));
+    $('apiProgress').setAttribute('aria-valuetext',percent+' 사용');
+    const stamp=new Date(data.fetched_at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    status('OpenAI 연결됨 · 마지막 조회 '+stamp+' (기기 시간)');
+  }
+  async function actual(rev, session) {
+    try {
+      const {data,error}=await client.functions.invoke('workshop-api-costs',{body:{},headers:{Authorization:'Bearer '+session.access_token}});
+      if (rev!==revision) return;
+      if (error) {
+        const code=error.context?.status;
+        if (code===404 || code===503) status('실제 비용 연결 준비 중 · Supabase Edge Function 및 관리자 키 설정 필요.',true);
+        else if (code===401 || code===403) status('조직 비용은 승인된 Workshop 소유자 계정에서만 볼 수 있습니다.',true);
+        else status('OpenAI 비용 조회 실패 · 잠시 후 Refresh 또는 OpenAI에서 확인해 주세요.',true);
+        return;
+      }
+      showActual(data);
+    } catch {
+      if (rev===revision) status('실제 비용을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.',true);
+    }
+  }
+  async function estimates(rev, session){
+    try {
+      let offset=0, sorting=0, explaining=0, count=0, invalid=0;
+      const uid=session.user.id, month=monthStart();
+      while (true) {
+        const {data,error}=await client.from('english_lab_records').select('id,payload')
+          .eq('user_id',uid).eq('payload->>kind','usage').gte('payload->>created',month)
+          .order('id').range(offset,offset+199);
+        if (rev!==revision) return;
+        if (error || !Array.isArray(data)) throw Error('ledger query failed');
+        for (const {payload:x} of data) {
+          if (!x || x.owner!==uid || x.kind!=='usage' || !x.created || x.created<month) continue;
+          if (!['AI Sorting','AI Explain'].includes(x.action)) continue;
+          if (typeof x.cost!=='number' || !Number.isFinite(x.cost) || x.cost<0) {invalid++;continue;}
+          if (x.action==='AI Sorting') sorting+=x.cost;
+          else explaining+=x.cost;
+          count++;
+        }
+        if (data.length<200) break;
+        offset+=200;
+        if(offset>20000)throw Error('ledger pagination limit');
+      }
+      if (rev!==revision) return;
+      if (count) {
+        $('apiSortEstimate').textContent=money(sorting);
+        $('apiExplainEstimate').textContent=money(explaining);
+      }
+      $('apiEstimateStatus').textContent=count?
+        '이번 달 UTC · 동기화된 사용 기록 '+count+'건 · 실제 청구액과 다를 수 있음.'+(invalid?' 오류 기록 '+invalid+'건 제외.':''):
+        '이번 달 동기화된 유효한 사용 기록 없음. 과거/미동기화 비용은 포함되지 않습니다.';
+    } catch {
+      if (rev===revision) $('apiEstimateStatus').textContent='English Lab 사용 기록 조회 실패 · 실제 조직 비용과는 별개입니다.';
+    }
+  }
+  async function load(session) {
+    const rev=++revision;
+    activeUser=session?.user?.id||null;
+    busy=!!session;
+    clearActual();clearEstimates();
+    refreshButton.disabled=busy;
+    $('apiCostLogin').hidden=!!session;
+    if (!session) {status('개인 비용 정보 · 로그인 후 표시됩니다.');return;}
+    status('OpenAI 실제 비용 조회 중…');
+    try {await Promise.all([actual(rev,session),estimates(rev,session)]);} finally {
+      if(rev===revision){busy=false;refreshButton.disabled=false;}
+    }
+  }
+  async function currentSession() {
+    const {data,error}=await client.auth.getSession();
+    if(error) throw error;
+    return data.session;
+  }
+  async function init(){
+    clearActual();clearEstimates();
+    if (!window.supabase?.createClient) {status('연결 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.',true);return;}
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    refreshButton.addEventListener('click',async()=>{
+      if(busy)return;
+      try{await load(await currentSession());}
+      catch{status('로그인 상태 확인 실패 · English Lab에서 다시 로그인해 주세요.',true);$('apiCostLogin').hidden=false;clearActual();clearEstimates();}
+    });
+    client.auth.onAuthStateChange((event,session)=>{
+      if(event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')return;
+      const next=session?.user?.id||null;
+      // Invalidate in-flight private results immediately on account changes.
+      if(next!==activeUser) {
+        activeUser=next;++revision;clearActual();clearEstimates();
+        setTimeout(()=>{if(activeUser===next)void load(session);},0);
+      }
+    });
+    try{await load(await currentSession());}
+    catch{status('로그인 상태 확인 실패 · English Lab에서 다시 로그인해 주세요.',true);$('apiCostLogin').hidden=false;refreshButton.disabled=false;}
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted) currentSession().then(load).catch(()=>load(null));
+    });
+    window.addEventListener('pagehide',()=>{++revision;clearActual();clearEstimates();});
+  }
+  void init();
+})();
+</script>
+</body></html>
