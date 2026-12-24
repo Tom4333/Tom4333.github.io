@@ -29,7 +29,38 @@
 .cost-panel [hidden]{display:none!important}
 @media(max-width:520px){.cost-panel{padding:16px}.cost-metrics{gap:7px}.cost-metric{padding:9px 7px}.cost-metric span{font-size:11px}.cost-metric strong{font-size:16px}.cost-head{gap:10px}.cost-sub{font-size:12px}}
 @media(max-width:350px){.cost-metrics{grid-template-columns:1fr}.cost-metric strong{font-size:20px}}
+
+/* New Workshop category layout. Keep cost monitor and its script untouched. */
+.workshop-category{margin-top:34px}
+.workshop-category h2{font-size:20px;font-weight:650;letter-spacing:.01em;margin:0 0 13px}
+.workshop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.workshop-tile{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:164px;padding:20px 22px;transition:background .15s,border-color .15s}
+.workshop-tile b{font-size:21px;line-height:1.18}.workshop-tile p{margin:3px 0 6px;font-size:14px;line-height:1.45}.workshop-tile .tag{margin-top:auto;font-size:12px}
+.tile-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#304b58;font-size:22px;color:#8dd6c6;font-weight:650;margin-bottom:5px;line-height:1}
+.music-tile .tile-symbol{background:#3d4b44;color:#e0bc82}.softsoil-tile .tile-symbol{background:#3e4946;color:#cfc08c}
+.workshop-tile:focus-visible{outline:3px solid #8dd6c6;outline-offset:3px}
+.cost-panel{margin-top:36px}
+@media(max-width:600px){main{padding:22px 14px 30px}header{padding-bottom:17px}header h1{margin:12px 0}header p{margin:5px 0;font-size:14px}.workshop-category{margin-top:23px}.workshop-category h2{font-size:17px;margin-bottom:9px}.workshop-grid{gap:8px}.workshop-tile{min-height:148px;padding:12px 11px;gap:4px}.workshop-tile b{font-size:17px}.workshop-tile p{font-size:12px;line-height:1.35}.workshop-tile .tag{font-size:11px}.tile-symbol{width:32px;height:32px;font-size:18px;margin-bottom:4px}.cost-panel{margin-top:25px}}
+@media(max-width:340px){.workshop-tile{padding:10px 8px}.workshop-tile b{font-size:15px}.tile-symbol{width:29px;height:29px}.workshop-tile .tag{font-size:10px}}
 </style></head><body><main><header><small>PERSONAL DIGITAL WORKSHOP</small><h1>Tom's Digital Workshop</h1><p>Learn · Build · Interact</p><p>게임, 공학 계산 도구, 그리고 AI 실험을 위한 개인 연구실입니다.</p></header>
+<section class="workshop-category" aria-labelledby="musicGames"><h2 id="musicGames">Music &amp; Games</h2>
+ <div class="grid workshop-grid">
+  <a class="tile workshop-tile music-tile" href="music-guitar.html"><span class="tile-symbol" aria-hidden="true">♫</span><b>Music &amp; My Guitar</b><p>Music Nomad &amp; Songbook</p><span class="tag">Discover · Collect · Play · Sing →</span></a>
+  <a class="tile workshop-tile" href="omok-v9.2.html"><span class="tile-symbol" aria-hidden="true">●</span><b>Clara Gomoku</b><p>Play · Remember · Learn · Improve</p><span class="tag">v9.2 · Tactical Adaptation →</span></a>
+ </div>
+</section>
+<section class="workshop-category" aria-labelledby="languageLearning"><h2 id="languageLearning">Language &amp; Learning</h2>
+ <div class="grid workshop-grid">
+  <a class="tile workshop-tile" href="english.html"><span class="tile-symbol" aria-hidden="true">Aa</span><b>English Lab</b><p>Learn English through film and television.</p><span class="tag">Discover · Practice · Review →</span></a>
+  <a class="tile workshop-tile" href="word-awakening.html"><span class="tile-symbol" aria-hidden="true">W</span><b>Word Awakening</b><p>Wake up the words you already know.</p><span class="tag">Recall · Word Flash →</span></a>
+ </div>
+</section>
+<section class="workshop-category" aria-labelledby="engineeringStudy"><h2 id="engineeringStudy">Engineering Study</h2>
+ <div class="grid workshop-grid">
+  <a class="tile workshop-tile softsoil-tile" href="softsoil.html"><span class="tile-symbol" aria-hidden="true">≋</span><b>Softsoil</b><p>Soft ground · Consolidation · Ground improvement</p><span class="tag">Research workspace · Coming soon →</span></a>
+ </div>
+</section>
+
 <section class="cost-panel" aria-labelledby="apiCostHeading">
   <div class="cost-head">
     <div><h2 id="apiCostHeading">OpenAI API Usage &amp; Cost</h2><p class="cost-sub">전체 조직 · 실제 사용 비용 (USD, UTC 기준)</p></div>
@@ -57,7 +88,7 @@
     <p class="cost-note" id="apiEstimateStatus" role="status">Supabase 동기화된 사용 기록 기반 · 실제 청구액과 다를 수 있음.</p>
   </details>
 </section>
-<h2>GAMES & AI</h2><div class="grid"><div class="tile"><b>● CLARA Gomoku Lab</b><p>Play · Remember · Learn · Improve</p><a class="version" href="omok-v9.2.html"><strong>v9.2 — Tactical Adaptation</strong><span>심층 VCF · 공격 패턴 학습 · 빠른 수읽기 →</span></a></div><div class="tile pending"><b>AI Laboratory</b><p>신경망 및 탐색 알고리즘</p><span class="tag">준비 중</span></div></div><h2>MUSIC</h2><div class="grid"><a class="tile" href="songbook.html"><b>My Guitar Songbook</b><p>애창곡 검색 및 기타 코드 링크</p><span class="tag">Open songbook →</span></a><a class="tile" href="music.html"><b>The Musical Nomad</b><p>음악 감상, 발견, 그리고 이야기</p><span class="tag">Listen · Discover · Discuss →</span></a></div><h2>LANGUAGE & LEARNING</h2><div class="grid"><a class="tile" href="english.html"><b>English Lab</b><p>Learn English through film and television.</p><span class="tag">Discover · Practice · Review →</span></a><a class="tile" href="word-awakening.html"><b>Word Awakening</b><p>Wake up the words you already know.</p><span class="tag">200 words · Recall · Word Flash →</span></a></div><h2>ENGINEERING & UTILITIES</h2><div class="grid"><div class="tile pending"><b>Date Calculator</b><p>날짜 및 기간 계산</p><span class="tag">준비 중</span></div><div class="tile pending"><b>Frame Analysis</b><p>2D 구조해석</p><span class="tag">준비 중</span></div><div class="tile pending"><b>Settlement</b><p>압밀침하 및 압밀시간</p><span class="tag">준비 중</span></div><div class="tile pending"><b>FIDIC Tools</b><p>계약 및 청구 기한 계산</p><span class="tag">준비 중</span></div></div><footer>Personal projects · Built with AI · Since 2026</footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>Personal projects · Built with AI · Since 2026</footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
   'use strict';
