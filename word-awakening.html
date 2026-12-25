@@ -92,6 +92,16 @@ button.letter-box{cursor:pointer;touch-action:manipulation}
 @media(max-width:600px){.letter-board{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px}.letter-tile{min-height:48px;font-size:1.25rem}.letter-box{flex-basis:32px;min-width:32px;max-width:32px;height:42px;font-size:1.1rem}.board-actions button{padding:10px 14px}.board-actions .primary{flex:1;min-width:90px}.study-card{padding:20px 16px}.letter-boxes{gap:5px}.bridge-card{background:#293730}}
 @media(max-width:360px){.letter-board{gap:5px}.letter-box{flex-basis:29px;min-width:29px;max-width:29px;height:39px}.board-actions{gap:6px}}
 
+
+.letter-board{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+.letter-ghost{display:grid;place-items:center;box-sizing:border-box;pointer-events:none}
+.studio-card{background:#35483b;border:1px solid #6b8a73;border-radius:13px;padding:15px 16px;margin:8px 0 12px}
+.studio-card h3{margin-bottom:7px;color:var(--ink);font-size:1rem}
+.studio-card .row{margin-top:10px;align-items:center}
+.studio-explain{background:#35463a;border:1px solid #627c65;border-radius:12px;padding:14px 16px;margin:13px 0;color:var(--ink)}
+.studio-explain p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:.95rem;margin:6px 0}
+.studio-number{font-size:1.65rem;font-weight:720;color:var(--green);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.letter-board{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.studio-card,.studio-explain{padding:12px}.studio-card .row{gap:8px}.studio-card .row button{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -103,17 +113,17 @@ button.letter-box{cursor:pointer;touch-action:manipulation}
 <section id="home" class="screen">
   <div class="hero">
     <div class="hero-copy"><div class="eyebrow">Active vocabulary training</div><h1>Wake up the words<br>you already know.</h1><p>Think of the word, say it aloud, and make it yours.</p><p lang="ko">단어를 더 많이 외우는 것보다, 이미 아는 단어를 필요한 순간에 꺼내는 훈련.</p></div>
-    <div class="card lesson-card"><div class="eyebrow">Adaptive practice</div><h2>Your next 5 words.</h2><p class="small" id="dailyText">Start with a mix of four challenges.</p><label for="category" class="small">Topic</label><select id="category"><option value="All">All topics</option><option>Work &amp; leadership</option><option>Discussion &amp; reasoning</option><option>People &amp; everyday life</option><option>Society &amp; ideas</option><option>Arts &amp; culture</option><option>Science &amp; nature</option><option value="English Lab">English Lab sources</option><option value="New source words">Source-only words</option></select><button id="startMix" class="primary full">Start mixed session →</button><button id="resume" class="quiet full" hidden>Resume current session</button></div>
+    <div class="card lesson-card"><div class="eyebrow">Adaptive practice</div><h2>Your next 5 words.</h2><p class="small" id="dailyText">Start with a mix of four challenges.</p><label for="category" class="small">Topic</label><select id="category"><option value="All">All topics</option><option>Work &amp; leadership</option><option>Discussion &amp; reasoning</option><option>People &amp; everyday life</option><option>Society &amp; ideas</option><option>Arts &amp; culture</option><option>Science &amp; nature</option><option value="Learning Studio">Learning Studio · selected words</option><option value="English Lab">English Lab · study-ready words</option><option value="New source words">Raw source candidates</option></select><button id="startMix" class="primary full">Start mixed session →</button><button id="resume" class="quiet full" hidden>Resume current session</button></div>
   </div>
   <div class="stats" id="statsHome"></div>
   <section class="card bridge-card" aria-label="English Lab connection">
     <div class="bridge-head"><h2>English Lab · Discovery</h2><span class="bridge-count" id="bridgeCount">0 source-linked words ready</span></div>
     <p class="small" lang="ko">English Lab에 저장된 모든 텍스트를 분석해 학습할 단어와 실제 예문을 수집합니다. 기초 어휘는 걸러내고, 새 단어까지 이 기기에 저장합니다. AI API는 사용하지 않습니다.</p>
-    <div class="bridge-metrics"><div class="bridge-metric"><strong id="bridgeSources">0</strong><span>Texts scanned</span></div><div class="bridge-metric"><strong id="bridgeReady">0</strong><span>Dictionary words</span></div><div class="bridge-metric"><strong id="bridgeNew">0</strong><span>Source-only words</span></div></div>
+    <div class="studio-card"><div class="row spread"><h3>Learning Studio · your selected English</h3><span id="studioWordCount" class="studio-number">0</span></div><p id="studioStatus" class="small">Reuse AI Explain and saved vocabulary already in English Lab.</p><div class="row"><button id="studioPractice" class="primary" disabled>Practice Learning Studio →</button><button id="studioRefresh" class="secondary">Refresh saved explanations</button><a class="small" href="./english.html">Open English Lab ↗</a></div><p class="small" lang="ko">별도 API 호출 없이 이미 저장된 설명을 활용합니다.</p></div><div class="bridge-metrics"><div class="bridge-metric"><strong id="bridgeSources">0</strong><span>Texts scanned</span></div><div class="bridge-metric"><strong id="bridgeReady">0</strong><span>Dictionary words</span></div><div class="bridge-metric"><strong id="bridgeNew">0</strong><span>Source-only words</span></div></div>
     <p id="bridgeStatus" class="small" role="status" aria-live="polite">Checking English Lab…</p>
-    <div class="row"><button id="bridgePractice" class="primary" disabled>Practice source words →</button><button id="bridgeNewPractice" class="secondary" disabled>Practice source-only</button><button id="bridgeButton" class="secondary">Collect words from all texts</button><button id="bridgeImport" class="quiet">Import SRT / VTT / TXT</button><a class="small" href="./english.html">Open English Lab ↗</a></div>
+    <div class="row"><button id="bridgePractice" class="primary" disabled>Practice study-ready words →</button><button id="bridgeNewPractice" class="secondary" disabled>Explore raw candidates</button><button id="bridgeButton" class="secondary">Refresh source archive</button><button id="bridgeImport" class="quiet">Import SRT / VTT / TXT</button><a class="small" href="./english.html">Open English Lab ↗</a></div>
     <input id="bridgeFile" type="file" accept=".srt,.vtt,.txt,text/plain" multiple hidden>
-    <p class="small" lang="ko">Dictionary words는 내장 어휘와 일치한 단어, Source-only words는 원문에서 새로 찾은 단어입니다. 두 종류 모두 저장됩니다. 새 단어는 실제 문장으로 공부하고 뜻은 사전에서 확인하거나 직접 저장하세요.</p>
+    <p class="small" lang="ko">전체 수집 단어는 보존합니다. 일반 Practice는 내장 사전, 저장된 뜻 또는 Learning Studio 설명이 있는 단어를 우선합니다. 설명이 없는 Source-only 단어는 Raw candidates에서 따로 탐색할 수 있습니다.</p>
   </section>
   <div class="section-head"><h2>Choose a challenge</h2><span class="small" id="sourceCount"></span></div>
   <div class="modes">
@@ -122,7 +132,7 @@ button.letter-box{cursor:pointer;touch-action:manipulation}
     <button class="mode" data-mode="upgrade"><span class="symbol">↗</span><b>Word Upgrade</b><p>Turn familiar English into more precise language.</p><span class="start">Play →</span></button>
     <button class="mode" data-mode="situation"><span class="symbol">“ ”</span><b>Situation Challenge</b><p>Connect a real-life situation to the right word.</p><span class="start">Play →</span></button>
   </div>
-  <div class="footnote" id="storageNote">v1.6 · Learning progress is saved on this browser.</div><div class="footnote" style="margin-top:10px"><a href="./index.html" style="color:var(--green)">← Back to Workshop</a></div>
+  <div class="footnote" id="storageNote">v1.7 · Learning progress is saved on this browser.</div><div class="footnote" style="margin-top:10px"><a href="./index.html" style="color:var(--green)">← Back to Workshop</a></div>
 </section>
 
 <section id="study" class="screen" hidden>
@@ -134,7 +144,7 @@ button.letter-box{cursor:pointer;touch-action:manipulation}
   <div class="question" id="question" tabindex="-1"></div>
   <div class="cue" id="cue" hidden></div>
   <div id="attempt">
-  <div id="labScene" class="bridge-context" hidden><div class="eyebrow">From English Lab · source context</div><p id="labSceneBefore" class="scene-line small"></p><p id="labSceneText" class="scene-line middle"></p><p id="labSceneAfter" class="scene-line small"></p><div id="labSceneTitle" class="source-label"></div><div class="source-label">The word is masked. Its meaning in the source may differ from the practice definition.</div></div><div id="scenePanel" class="clue-panel"><div class="eyebrow" id="sceneTitle">Original mini-scene</div><div class="source-label" id="sceneSourceTitle" hidden></div><p id="sceneBefore" class="scene-line"></p><p id="sceneMiddle" class="scene-line middle"></p><p id="sceneAfter" class="scene-line"></p></div>
+  <div id="labScene" class="bridge-context" hidden><div class="eyebrow">From English Lab · source context</div><p id="labSceneBefore" class="scene-line small"></p><p id="labSceneText" class="scene-line middle"></p><p id="labSceneAfter" class="scene-line small"></p><div id="labSceneTitle" class="source-label"></div><div class="source-label">The word is masked. Its meaning in the source may differ from the practice definition.</div></div><div id="studioHintPanel" class="studio-explain" hidden><div class="eyebrow">Learning Studio · saved AI Explain (answer masked)</div><p id="studioHintText"></p></div><div id="scenePanel" class="clue-panel"><div class="eyebrow" id="sceneTitle">Original mini-scene</div><div class="source-label" id="sceneSourceTitle" hidden></div><p id="sceneBefore" class="scene-line"></p><p id="sceneMiddle" class="scene-line middle"></p><p id="sceneAfter" class="scene-line"></p></div>
   <p class="question-note" lang="ko">먼저 단어를 소리 내어 말해 보세요. 그 후 알파벳 버튼을 순서대로 고르거나 “I said it”을 누르세요.</p>
   <div class="letter-wrap"><div class="letter-head"><b>Target spelling</b><span class="small" id="letterCount"></span></div><div id="letterBoxes" class="letter-boxes" role="group" aria-label="Your spelling"></div></div>
   <div class="board-tip">Choose letters in order. Tap a filled box to remove a letter.</div>
@@ -151,7 +161,7 @@ button.letter-box{cursor:pointer;touch-action:manipulation}
   <div class="feedback" id="feedback" hidden aria-live="polite">
     <div class="row spread"><div><div class="eyebrow" id="resultLabel"></div><div id="target" class="answerword"></div><div id="meaning" class="small" lang="ko"></div></div><button id="listen" class="secondary" aria-label="Listen to word">Listen 🔊</button></div>
     <p id="definition"></p><p id="example" class="example"></p><div id="labFeedback" class="bridge-context" hidden><div class="eyebrow">Source occurrence</div><p id="labFeedbackText"></p><div id="labFeedbackTitle" class="source-label"></div><div class="source-label">Dictionary sense may differ from this source usage.</div></div>
-    <div id="sourceGlossPanel" class="source-gloss" hidden><div class="eyebrow">Source vocabulary · 나만의 뜻</div><p class="small" lang="ko">문맥에 맞는 뜻을 확인한 뒤 저장하면 다음 문제에 표시됩니다.</p><a id="dictLookup" class="small" target="_blank" rel="noopener noreferrer">Look up meaning ↗</a><label class="small" for="sourceGloss">Meaning / 기억 메모</label><input id="sourceGloss" type="text" maxlength="300" placeholder="뜻이나 기억할 내용을 적어 보세요"><div class="row"><button id="saveGloss" class="secondary" type="button">Save meaning</button><span id="glossStatus" class="small" role="status"></span></div></div><div class="origin-card" lang="ko"><div class="eyebrow">Word origin · 어원</div><p id="wordOrigin"></p><div class="eyebrow" style="margin-top:13px">Memory link · 기억 연결</div><p id="memoryLink"></p><a id="originLookup" class="small" target="_blank" rel="noopener noreferrer">상세 어원 사전에서 확인 ↗</a><p class="small origin-caveat">학습용으로 간략화한 어원과 연상법입니다. 기억 연결은 역사적 의미 변화와 구분됩니다.</p></div>
+    <div id="studioRevealPanel" class="studio-explain" hidden><div class="eyebrow">Learning Studio · saved explanation</div><p id="studioRevealText"></p></div><div id="sourceGlossPanel" class="source-gloss" hidden><div class="eyebrow">Source vocabulary · 나만의 뜻</div><p class="small" lang="ko">문맥에 맞는 뜻을 확인한 뒤 저장하면 다음 문제에 표시됩니다.</p><a id="dictLookup" class="small" target="_blank" rel="noopener noreferrer">Look up meaning ↗</a><label class="small" for="sourceGloss">Meaning / 기억 메모</label><input id="sourceGloss" type="text" maxlength="300" placeholder="뜻이나 기억할 내용을 적어 보세요"><div class="row"><button id="saveGloss" class="secondary" type="button">Save meaning</button><span id="glossStatus" class="small" role="status"></span></div></div><div class="origin-card" lang="ko"><div class="eyebrow">Word origin · 어원</div><p id="wordOrigin"></p><div class="eyebrow" style="margin-top:13px">Memory link · 기억 연결</div><p id="memoryLink"></p><a id="originLookup" class="small" target="_blank" rel="noopener noreferrer">상세 어원 사전에서 확인 ↗</a><p class="small origin-caveat">학습용으로 간략화한 어원과 연상법입니다. 기억 연결은 역사적 의미 변화와 구분됩니다.</p></div>
     <div class="clue-panel"><div class="eyebrow">Original mini-scene</div><p id="feedbackBefore" class="scene-line"></p><p id="feedbackMiddle" class="scene-line middle"></p><p id="feedbackAfter" class="scene-line"></p><div class="association-grid"><div><span class="small">Similar meaning</span><b id="feedbackSimilar"></b></div><div><span class="small">Opposite or contrast</span><b id="feedbackContrast"></b></div></div></div>
     <div class="row"><button id="feedbackKnown" class="quiet known-action" type="button">Already know · skip future practice</button></div><p id="say" class="say" lang="ko">이번에는 문장 전체를 소리 내어 말해 보세요.</p>
     <div id="boostOffer" class="boost-offer" hidden><div class="eyebrow">Memory Boost</div><p lang="ko">어렵게 떠올린 단어는 새 문장에 한 번 더 연결해 보세요. 지금 다시 맞혀도 기존 결과는 바뀌지 않습니다.</p><button id="boostStart" type="button" class="secondary">Hide answer &amp; recall again →</button><div id="boostStatus" class="small" role="status"></div></div>
@@ -173,7 +183,7 @@ button.letter-box{cursor:pointer;touch-action:manipulation}
 <section id="memory" class="screen" hidden>
   <div class="memory-top"><h1 style="font-size:3rem">Word Memory</h1><p>Track the words you have practiced and revisit the difficult ones. Progress is an estimate based on unassisted recall and variety of practice, not proof of speaking mastery.</p></div>
   <div class="stats" id="statsMemory"></div>
-  <div class="toolbar"><input id="search" type="search" placeholder="Search words or meanings" aria-label="Search words or meanings"><select id="memoryFilter" aria-label="Filter memory"><option value="all">All words</option><option value="due">Due for review</option><option value="weak">Needs practice</option><option value="strong">Strong recall</option><option value="new">New</option><option value="source">English Lab sources</option><option value="source-only">Source-only words</option><option value="known">Already know</option></select><button id="reviewDue" class="primary">Review due words</button></div>
+  <div class="toolbar"><input id="search" type="search" placeholder="Search words or meanings" aria-label="Search words or meanings"><select id="memoryFilter" aria-label="Filter memory"><option value="all">All words</option><option value="due">Due for review</option><option value="weak">Needs practice</option><option value="strong">Strong recall</option><option value="new">New</option><option value="studio">Learning Studio</option><option value="candidates">Raw candidates · no hint</option><option value="source">English Lab sources</option><option value="source-only">Source-only words</option><option value="known">Already know</option></select><button id="reviewDue" class="primary">Review due words</button></div>
   <div class="small" id="memoryCount" style="margin-bottom:12px"></div>
   <div class="memorylist" id="memoryList"></div><div class="memory-pages" id="memoryPages" hidden><button id="memoryPrev" class="secondary">← Previous</button><span id="memoryPageText" class="small"></span><button id="memoryNext" class="secondary">Next →</button></div>
   <div class="backup"><button id="export" class="secondary">Export progress</button><button id="import" class="secondary">Import progress</button><input id="file" type="file" accept=".json,application/json" hidden><div class="small">Save a JSON backup or transfer it to another device. Import merges practice events without double counting.</div></div>
@@ -183,10 +193,10 @@ button.letter-box{cursor:pointer;touch-action:manipulation}
  <h1 style="font-size:3rem">How to play</h1>
  <div class="card" style="margin-top:22px;display:grid;gap:20px">
  <div><h3>1. Recall before reading</h3><p class="small">Read the clue and say the word aloud. Choose the shuffled letter tiles in order, or press “I said it” to freeze the timer and compare what you said with the target. Speaking is self-assessed; no microphone is used.</p></div>
- <div><h3>2. Make a new connection</h3><p class="small">Read the example and say the full sentence aloud. Empty boxes show the number of letters. Tap the letters to fill the boxes. Repeated letters have separate tiles; extra letters are mixed in. Tap a filled box, Undo, or Clear to correct your selection. Letter +1 reveals one additional letter at a time, up to three total. The original mini-scene is always available, without a penalty. Word links shows synonyms and contrasts. Word Flash displays six words one by one, in large type, for about 1.3 seconds each, twice. Show all words is a non-timed option. Other English words may fit; the game checks one target.</p></div>
+ <div><h3>2. Make a new connection</h3><p class="small">Read the example and say the full sentence aloud. Empty boxes show the number of letters. Tap the letters to fill the boxes. Only one tile of each letter is visible. If the answer needs a repeated letter, the next tile appears when you use it. Selected tiles disappear and the remaining tiles move. Extra letters are mixed in. Tap a filled box, Undo, or Clear to correct your selection. Letter +1 reveals one additional letter at a time, up to three total. The original mini-scene is always available, without a penalty. Word links shows synonyms and contrasts. Word Flash displays six words one by one, in large type, for about 1.3 seconds each, twice. Show all words is a non-timed option. Other English words may fit; the game checks one target.</p></div>
  <div><h3>3. Return to difficult words</h3><p class="small">Correct recall with the letter board (or self-assessed speaking) and no extra hints or retries advances a word's practice level; assisted and revealed words do not. Review intervals are 1, 3, 7, 14 and 30 days for levels 1–5; assisted words return sooner. Slow unassisted recall (25 seconds or more) earns the same level but returns in 30 minutes. After a difficult answer, optional Memory Boost offers a second sentence and does not overwrite the original result. “Strong recall” needs level 4 or higher and successful practice in at least three modes.</p></div>
- <div><h3>4. Build your active vocabulary</h3><p class="small">Each mixed session favors due words, then new words. When a word returns, a different challenge is preferred. Sessions contain up to five words. Time includes tile selection; it never reduces your level by itself. A correct tile answer without additional hints or retries counts as clean tile recall, not unrestricted spoken recall. Origin notes and memory connections are learning summaries, not full historical etymologies.</p></div>
- <div><h3>5. Your learning record</h3><p class="small">Version 1.6 keeps the original 492-entry offline vocabulary bank and also extracts new candidates from all locally synced English Lab text sources. Common words, names in capital letters and subtitle markers are filtered heuristically; this is not a complete dictionary or CEFR assessment. Source-only words use the exact spelling in their original scene, with no guessed definition or origin. Selected excerpts, personal meaning notes and known marks are saved in this device’s account-specific archive. The same source can be scanned again without adding duplicates. Progress backups do not include source excerpts. Source-only practice measures recall of a particular scene, not overall mastery. No OpenAI or dictionary service is called automatically.</p></div>
+ <div><h3>4. Build your active vocabulary</h3><p class="small">Each mixed session prioritizes Learning Studio words and previously practiced words ready for review. Raw source candidates without explanations are kept separately. When a word returns, a different challenge is preferred. Sessions contain up to five words. Time includes tile selection; it never reduces your level by itself. A correct tile answer without additional hints or retries counts as clean tile recall, not unrestricted spoken recall. Origin notes and memory connections are learning summaries, not full historical etymologies.</p></div>
+ <div><h3>5. Your learning record</h3><p class="small">Version 1.7 keeps the original 492-entry offline vocabulary bank and also extracts new candidates from all locally synced English Lab text sources. Common words, names in capital letters and subtitle markers are filtered heuristically; this is not a complete dictionary or CEFR assessment. Source-only words use the exact spelling in their original scene, with no guessed definition or origin. Selected excerpts, personal meaning notes and known marks are saved in this device’s account-specific archive. The same source can be scanned again without adding duplicates. Progress backups do not include source excerpts. Source-only practice measures recall of a particular scene, not overall mastery. Learning Studio exercises reuse saved AI Explain text and word meanings. A local extraction rule selects up to two or three words per explained line, not every word. The explanation is masked before answering and revealed afterwards. No OpenAI or dictionary service is called automatically.</p></div>
  <button class="primary" id="helpStart">Start practicing →</button></div>
 </div></section>
 </main>
@@ -199,10 +209,10 @@ const SESSION_SIZE=5;
 const KEYS=Object.keys(MODES), STORAGE='word-awakening-v1-events', DAY=86400000, WORDMAP=Object.assign(Object.create(null),Object.fromEntries([...WORDS,...DISCOVERY_WORDS].map(w=>[w.word,w])));
 const $=id=>document.getElementById(id);let events=[],records={},session=null,current=null,screen='home',timerId=null,toastTimer=null,storageOK=true,flashTimer=null;
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
-function validEvent(e){return e&&typeof e.id==='string'&&e.id.length<=100&&((isSourceEvent(e)&&validOwnerKey(e.owner)&&/^[a-z]{4,28}$/.test(e.word)&&e.mode==='context')||(!isSourceEvent(e)&&STATIC_WORDS.has(e.word)))&&KEYS.includes(e.mode)&&['clean','assisted','missed'].includes(e.outcome)&&Number.isFinite(e.at)&&e.at>0&&e.at<=Date.now()+DAY&&Number.isFinite(e.seconds)&&e.seconds>=0&&e.seconds<=86400}
+function validEvent(e){return e&&typeof e.id==='string'&&e.id.length<=100&&((isSourceEvent(e)&&validOwnerKey(e.owner)&&/^[a-z]{3,28}$/.test(e.word)&&e.mode==='context')||(!isSourceEvent(e)&&STATIC_WORDS.has(e.word)))&&KEYS.includes(e.mode)&&['clean','assisted','missed'].includes(e.outcome)&&Number.isFinite(e.at)&&e.at>0&&e.at<=Date.now()+DAY&&Number.isFinite(e.seconds)&&e.seconds>=0&&e.seconds<=86400}
 function load(){try{const raw=JSON.parse(localStorage.getItem(STORAGE)||'[]');events=Array.isArray(raw)?raw.filter(validEvent):[]}catch(e){storageOK=false;events=[]}derive()}
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(events))}catch(e){storageOK=false;toast('Progress could not be saved. Please export a backup.')}updateStorage()}
-function updateStorage(){if(!storageOK)$('storageNote').textContent='v1.6 · Browser storage unavailable. Export progress before closing.'}
+function updateStorage(){if(!storageOK)$('storageNote').textContent='v1.7 · Browser storage unavailable. Export progress before closing.'}
 function derive(){records=Object.create(null);for(const e of [...events].filter(e=>eventForOwner(e)&&Object.hasOwn(WORDMAP,e.word)).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){const r=records[e.word]||{sourceOnly:isSourceEvent(e),level:0,attempts:0,clean:0,seconds:[],modes:{},successModes:[],due:0,last:0};r.attempts++;r.last=e.at;r.lastMode=e.mode;r.modes[e.mode]=(r.modes[e.mode]||0)+1;r.lastOutcome=e.outcome;if(e.outcome==='clean'){r.clean++;r.level=Math.min(5,r.level+1);r.seconds.push(e.seconds);if(!r.successModes.includes(e.mode))r.successModes.push(e.mode);r.due=e.at+(e.slow===true?30*60000:[0,1,3,7,14,30][r.level]*DAY)}else if(e.outcome==='assisted'){r.level=Math.max(0,r.level-1);r.due=e.at+10*60000}else{r.level=Math.max(0,r.level-2);r.due=e.at+5*60000}records[e.word]=r}}
 function strong(r){return r&&r.level>=4&&(r.sourceOnly?r.clean>=4:r.successModes.length>=3)}
 function stat(parent,num,label){const d=el('div',undefined,'stat');d.append(el('strong',String(num)),el('span',label));parent.append(d)}
@@ -213,12 +223,13 @@ function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(
 function pickMode(word){const r=records[word],used=k=>session.results.filter(e=>e.mode===k).length;let a=shuffle(KEYS.filter(k=>!r||k!==r.lastMode));a.sort((x,y)=>(r?.modes[x]||0)-(r?.modes[y]||0)||used(x)-used(y));return a[0]}
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function queueFor(category,onlyDue,mode='mixed'){
- const pool=WORDS.filter(w=>!isKnown(w.word)&&(!w.sourceOnly||mode==='mixed'||mode==='context')&&(category==='All'||(category==='English Lab'?sourceWord(w.word):category==='New source words'?w.sourceOnly:w.category===category)));
- const due=shuffle(pool.filter(w=>records[w.word]&&records[w.word].due<=Date.now())).sort((a,b)=>records[a.word].level-records[b.word].level||records[a.word].due-records[b.word].due);
+ const pool=WORDS.filter(w=>!isKnown(w.word)&&(!w.sourceOnly||mode==='mixed'||mode==='context')&&(category==='New source words'?w.sourceOnly&&!hasStudyHint(w):hasStudyHint(w)&&(category==='All'||(category==='Learning Studio'?studioEntries.has(w.word):category==='English Lab'?sourceWord(w.word):w.category===category))));
+ const rankStudio=w=>studioEntries.get(w.word)?.priority||0;
+ const due=shuffle(pool.filter(w=>records[w.word]&&records[w.word].due<=Date.now())).sort((a,b)=>records[a.word].level-records[b.word].level||rankStudio(b)-rankStudio(a)||records[a.word].due-records[b.word].due);
  if(onlyDue)return due.slice(0,SESSION_SIZE);
- const fresh=shuffle(pool.filter(w=>!records[w.word])),later=shuffle(pool.filter(w=>records[w.word]&&records[w.word].due>Date.now()&&!strong(records[w.word]))).sort((a,b)=>records[a.word].due-records[b.word].due);
- const newSource=fresh.filter(w=>w.sourceOnly).sort((a,b)=>b.priority-a.priority),linked=fresh.filter(w=>!w.sourceOnly&&sourceWord(w.word)),other=fresh.filter(w=>!w.sourceOnly&&!sourceWord(w.word));
- const selected=category==='All'?[...linked.slice(0,2),...newSource.slice(0,2),...other,...linked.slice(2),...newSource.slice(2)]:category==='English Lab'?[...linked.slice(0,3),...newSource.slice(0,2),...linked.slice(3),...newSource.slice(2)]:category==='New source words'?newSource:fresh;
+ const fresh=shuffle(pool.filter(w=>!records[w.word])),later=shuffle(pool.filter(w=>records[w.word]&&records[w.word].due>Date.now()&&!strong(records[w.word]))).sort((a,b)=>rankStudio(b)-rankStudio(a)||records[a.word].due-records[b.word].due);
+ const studio=fresh.filter(w=>studioEntries.has(w.word)).sort((a,b)=>rankStudio(b)-rankStudio(a)),linked=fresh.filter(w=>!studioEntries.has(w.word)&&sourceWord(w.word)),other=fresh.filter(w=>!studioEntries.has(w.word)&&!sourceWord(w.word));
+ const selected=category==='New source words'?fresh.sort((a,b)=>(b.priority||0)-(a.priority||0)):category==='Learning Studio'?studio:[...studio,...linked,...other];
  return [...due,...selected,...later].slice(0,SESSION_SIZE);
 }
 function launch(mode='mixed',category=$('category').value,onlyDue=false){if(session&&!session.done&&!confirm('Start a new session? Completed answers are saved, but this session will end.'))return;const queue=queueFor(category,onlyDue,mode);if(!queue.length){toast(onlyDue?'No words are due for review yet.':'No eligible words in this selection. Try another topic.');return}session={mode,category,queue,index:0,results:[],done:false};current=null;show('study');newQuestion()}
@@ -228,12 +239,12 @@ function stopClock(){clearInterval(timerId);timerId=null}
 function elapsed(){return current.frozen!==null?current.frozen:Math.min(86400,Math.max(0,((current.pausedAt??Date.now())-current.started)/1000))}
 function renderTimer(){if(current)$('timer').textContent=elapsed().toFixed(1)+' s'}
 function freeze(){if(current.frozen===null)current.frozen=elapsed();stopClock();renderTimer()}
-function newQuestion(){stopFlash(false);const w=session.queue[session.index],mode=w.sourceOnly?'context':session.mode==='mixed'?pickMode(w.word):session.mode;current={w,mode,board:makeBoard(w.word,'main'),boostBoard:null,inputMethod:null,started:Date.now(),pausedAt:null,frozen:null,hints:0,letterHints:0,retries:0,answered:false,speech:false,usedClues:{},flashWords:null,flashIndex:0,boostDone:false,outcome:null,slow:false};$('sessionPos').textContent=(session.index+1)+' / '+session.queue.length;$('progressBar').style.width=(100*session.index/session.queue.length)+'%';const track=$('progressBar').parentElement;track.setAttribute('aria-valuemax',session.queue.length);track.setAttribute('aria-valuenow',session.index);$('sessionRecall').textContent=session.results.filter(r=>r.outcome==='clean').length+' recalled';$('modeTag').textContent=MODES[mode].name;$('topicTag').textContent=w.category;$('questionNote').textContent=MODES[mode].note;if(w.sourceOnly){$('modeTag').textContent='Source Recall';$('questionNote').textContent='Recall the exact word form used in the original scene.';}$('cue').hidden=true;$('cue').textContent='';
+function newQuestion(){stopFlash(false);const w=session.queue[session.index],studio=(session.mode==='mixed'||session.mode==='context')?studioFor(w.word):null,mode=studio||w.sourceOnly?'context':session.mode==='mixed'?pickMode(w.word):session.mode;current={w,mode,studio,board:makeBoard(w.word,'main'),boostBoard:null,inputMethod:null,started:Date.now(),pausedAt:null,frozen:null,hints:0,letterHints:0,retries:0,answered:false,speech:false,usedClues:{},flashWords:null,flashIndex:0,boostDone:false,outcome:null,slow:false};$('sessionPos').textContent=(session.index+1)+' / '+session.queue.length;$('progressBar').style.width=(100*session.index/session.queue.length)+'%';const track=$('progressBar').parentElement;track.setAttribute('aria-valuemax',session.queue.length);track.setAttribute('aria-valuenow',session.index);$('sessionRecall').textContent=session.results.filter(r=>r.outcome==='clean').length+' recalled';$('modeTag').textContent=MODES[mode].name;$('topicTag').textContent=w.category;$('questionNote').textContent=MODES[mode].note;if(w.sourceOnly){$('modeTag').textContent='Source Recall';$('questionNote').textContent=w.note?'Recall the word using the saved meaning and original scene.':'Raw candidate · no saved meaning yet. Use the scene, then check the meaning.';}$('cue').hidden=true;$('cue').textContent='';
 if(mode==='detective')$('question').textContent=w.definition;
 if(mode==='context')$('question').textContent=w.context;if(w.sourceOnly&&w.note){$('cue').textContent='Saved meaning: '+w.note;$('cue').hidden=false}
 if(mode==='upgrade'){$('question').textContent=w.situation;$('cue').textContent='More precise than: “'+w.simple+'”';$('cue').hidden=false}
 if(mode==='situation'){$('question').textContent=w.situation;$('cue').textContent=w.korean;$('cue').hidden=false}
-$('message').textContent='';$('hintText').hidden=true;$('hint').disabled=false;$('hint').textContent='Letter +1';$('sceneBefore').textContent=w.before;$('sceneTitle').textContent=w.sourceOnly?'Original source scene':'Original mini-scene';$('sceneSourceTitle').hidden=!w.sourceOnly;$('sceneSourceTitle').textContent=w.sourceOnly?masked(archive.get(w.word)?.title||'Source text',w.word):'';$('sceneMiddle').textContent=w.sourceOnly?'':w.situation;$('sceneAfter').textContent=w.after;$('scenePanel').hidden=false;showLabContext(w);if(w.sourceOnly)$('labScene').hidden=true;$('labFeedback').hidden=true;$('associationPanel').hidden=true;$('flashPanel').hidden=true;$('associationHint').disabled=!!w.sourceOnly;$('flashHint').disabled=false;installBoard('main');$('attempt').hidden=false;$('feedback').hidden=true;$('selfGrade').hidden=true;$('next').hidden=true;$('boostPanel').hidden=true;$('boostOffer').hidden=true;$('boostStatus').textContent='';$('boostStart').hidden=false;$('dueNote').textContent=records[w.word]?'Review · level '+records[w.word].level:'New word';renderTimer();startClock();$('question').focus({preventScroll:true})}
+$('message').textContent='';$('hintText').hidden=true;$('hint').disabled=false;$('hint').textContent='Letter +1';$('sceneBefore').textContent=w.before;$('sceneTitle').textContent=w.sourceOnly?'Original source scene':'Original mini-scene';$('sceneSourceTitle').hidden=!w.sourceOnly;$('sceneSourceTitle').textContent=w.sourceOnly?masked(archive.get(w.word)?.title||'Source text',w.word):'';$('sceneMiddle').textContent=w.sourceOnly?'':w.situation;$('sceneAfter').textContent=w.after;$('scenePanel').hidden=false;showLabContext(w);if(w.sourceOnly)$('labScene').hidden=true;$('labFeedback').hidden=true;$('associationPanel').hidden=true;$('flashPanel').hidden=true;$('associationHint').disabled=!!w.sourceOnly;$('flashHint').disabled=false;$('studioHintPanel').hidden=true;$('studioHintText').textContent='';$('studioRevealPanel').hidden=true;$('studioRevealText').textContent='';if(studio)renderStudioQuestion(studio,w);installBoard('main');$('attempt').hidden=false;$('feedback').hidden=true;$('selfGrade').hidden=true;$('next').hidden=true;$('boostPanel').hidden=true;$('boostOffer').hidden=true;$('boostStatus').textContent='';$('boostStart').hidden=false;$('dueNote').textContent=records[w.word]?'Review · level '+records[w.word].level:'New word';renderTimer();startClock();$('question').focus({preventScroll:true})}
 function normalized(s){return s.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?]+$/g,'')}
 const VARIANTS={scrutinize:['scrutinise'],empathize:['empathise'],prioritize:['prioritise'],summarize:['summarise'],mobilize:['mobilise'],authorize:['authorise'],skeptical:['sceptical'],urbanization:['urbanisation']};
 // One tile per target letter (including repeated letters), plus random distractors.
@@ -245,6 +256,43 @@ function makeBoard(word,kind){
  const tiles=shuffle([...letters,...decoys]).map((ch,i)=>({ch,id:i,node:null}));
  return {kind,word:target,tiles,chosen:[]};
 }
+// Only one unused tile of each letter is visible, but multiplicity is preserved.
+function visibleTiles(b){
+ const used=new Set(b.chosen),seen=new Set();
+ return b.tiles.filter(t=>!used.has(t.id)&&!seen.has(t.ch)&&(seen.add(t.ch),true));
+}
+function animationAllowed(){
+ try{return typeof window.matchMedia==='function'?!window.matchMedia('(prefers-reduced-motion: reduce)').matches:true}catch(_){return true}
+}
+function animateBoard(board,container,visible){
+ const prev=board.visible||[],next=visible.map(t=>t.id);
+ if(prev.length===next.length&&prev.every((id,i)=>id===next[i]))return;
+ const old=new Map(),motion=animationAllowed()&&typeof container.getBoundingClientRect==='function';
+ if(motion)for(const id of prev){const n=board.tiles[id]?.node;if(n?.getBoundingClientRect){const rect=n.getBoundingClientRect();if(rect.width&&rect.height)old.set(id,{rect,letter:n.textContent})}}
+ container.replaceChildren(...visible.map(t=>t.node));board.visible=next;
+ if(!motion)return;
+ // FLIP positions keep the remaining letters moving smoothly into empty slots.
+ for(const tile of visible){
+  const n=tile.node,prior=old.get(tile.id);
+  if(typeof n?.animate!=='function')continue;
+  try{
+   if(prior){const r=n.getBoundingClientRect(),dx=prior.rect.left-r.left,dy=prior.rect.top-r.top;if(Math.abs(dx)+Math.abs(dy)>1)n.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:190,easing:'cubic-bezier(.2,.75,.2,1)'})}
+   else n.animate([{opacity:0,transform:'scale(.82)'},{opacity:1,transform:'scale(1)'}],{duration:160,easing:'ease-out'});
+  }catch(_){}
+ }
+ // A pointer-transparent clone is used for the disappearing selected tile;
+ // it never occupies a grid cell or intercepts fast clicks.
+ if(document.body?.append)for(const [id,item] of old){
+  if(next.includes(id))continue;
+  try{
+   const ghost=el('span',item.letter,'letter-tile letter-ghost');ghost.setAttribute('aria-hidden','true');
+   const r=item.rect;Object.assign(ghost.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',minHeight:'0',pointerEvents:'none',zIndex:'30',margin:'0'});
+   document.body.append(ghost);
+   if(typeof ghost.animate==='function'){const a=ghost.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.62)'}],{duration:160,easing:'ease-in',fill:'forwards'});a.finished.then(()=>ghost.remove(),()=>ghost.remove());setTimeout(()=>ghost.remove(),260)}else ghost.remove();
+  }catch(_){}
+ }
+}
+
 function boardFor(kind){return kind==='boost'?current?.boostBoard:current?.board}
 function boardIds(kind){return kind==='boost'?{tiles:'boostTiles',slots:'boostBoxes',count:'boostCount',undo:'boostUndo',clear:'boostClear',check:'boostCheck',status:'boostBoardStatus',message:'boostMessage'}:{tiles:'letterTiles',slots:'letterBoxes',count:'letterCount',undo:'letterUndo',clear:'letterClear',check:'answerCheck',status:'letterBoardStatus',message:'message'}}
 function boardText(board){return board?board.chosen.map(id=>board.tiles[id].ch).join(''):''}
@@ -256,14 +304,14 @@ function installBoard(kind){
  for(const tile of board.tiles){
   const b=el('button',tile.ch.toUpperCase(),'letter-tile');
   b.type='button';b.setAttribute('aria-label','Letter '+tile.ch.toUpperCase());
-  b.onclick=()=>chooseTile(kind,tile.id);tile.node=b;container.append(b);
+  b.onclick=()=>chooseTile(kind,tile.id);tile.node=b;
  }
  renderBoard(kind);
 }
 function chooseTile(kind,id){
  if(!canEditBoard(kind))return;
  const b=boardFor(kind);
- if(!b||!Number.isInteger(id)||!b.tiles[id]||b.chosen.includes(id)||b.chosen.length>=b.word.length)return;
+ if(!b||!Number.isInteger(id)||!b.tiles[id]||b.chosen.includes(id)||b.chosen.length>=b.word.length||!visibleTiles(b).some(t=>t.id===id))return;
  b.chosen.push(id);$(boardIds(kind).message).textContent='';renderBoard(kind);
 }
 function removeTile(kind,index){
@@ -280,7 +328,7 @@ function clearTiles(kind){
 function renderBoard(kind){
  const board=boardFor(kind);if(!board)return;
  const ids=boardIds(kind),text=boardText(board),word=board.word,known=new Set(kind==='boost'?[]:hintedIndexes());
- const slots=$(ids.slots),selected=new Set(board.chosen),full=text.length===word.length;
+ const slots=$(ids.slots),selected=new Set(board.chosen),full=text.length===word.length,visible=visibleTiles(board);
  slots.replaceChildren();
  for(let i=0;i<word.length;i++){
   const ch=text[i],hinted=known.has(i),css='letter-box'+(ch?' typed':'')+(hinted?' clued':'')+(ch&&hinted&&ch!==word[i]?' conflict':'')+(!ch&&i===text.length?' current':'');
@@ -295,6 +343,7 @@ function renderBoard(kind){
   const used=selected.has(tile.id);
   tile.node.disabled=used||full;tile.node.className='letter-tile'+(used?' used':'');tile.node.setAttribute('aria-label','Letter '+tile.ch.toUpperCase()+(used?', selected':''));
  }
+ animateBoard(board,$(ids.tiles),visible);
  $(ids.count).textContent=text.length+' / '+word.length+' letters';
  $(ids.undo).disabled=!text;$(ids.clear).disabled=!text;$(ids.check).disabled=!full;
  $(ids.status).textContent=text?(text.split('').join(' ').toUpperCase()+'. '+text.length+' of '+word.length+' letters selected.'):'Choose letters from the board.';
@@ -332,7 +381,7 @@ function playFlash(){if(!current||current.answered||current.speech)return;useClu
 function readFlash(){if(!current||current.answered||current.speech)return;useClue('flash');stopFlash(false);if(!current.flashWords)current.flashWords=createFlashWords(current.w);$('flashPanel').hidden=false;$('flashWindow').hidden=true;$('flashStatic').hidden=false;$('flashStatic').replaceChildren();for(const word of current.flashWords){const b=el('button',word);b.type='button';b.onclick=()=>checkValue(word,'flash');$('flashStatic').append(b)}$('flashInstruction').textContent='Tap a word to check it, or use the letter board.';$('flashProgress').textContent='All '+current.flashWords.length+' words'}
 function uuid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function finish(outcome){if(current.answered)return;freeze();current.answered=true;current.outcome=outcome;const seconds=Math.round(elapsed()*10)/10;current.slow=outcome==='clean'&&seconds>=25;const e={id:uuid(),word:current.w.word,mode:current.mode,outcome,seconds,at:Date.now(),...(current.slow?{slow:true}:{}),...(current.inputMethod?{inputMethod:current.inputMethod}:{}),...(current.w.sourceOnly?{sourceOnly:true,owner:bridgeOwner}:{})};events.push(e);session.results.push(e);derive();save();$('selfGrade').hidden=true;$('next').hidden=false;$('next').textContent=session.index===session.queue.length-1?'Finish session →':'Next word →';const r=records[e.word];$('dueNote').textContent=current.slow?'Level '+r.level+' · review in 30 minutes':outcome==='clean'?'Level '+r.level+' · review in '+[0,1,3,7,14,30][r.level]+' days':outcome==='assisted'?'Review again in 10 minutes':'Review again in 5 minutes';$('sessionRecall').textContent=session.results.filter(r=>r.outcome==='clean').length+' recalled';showBoostOffer()}
-function paintFeedback(label,self){stopFlash(false);const w=current.w;$('attempt').hidden=true;$('feedback').hidden=false;$('resultLabel').textContent=label;$('target').textContent=w.word;$('meaning').textContent=w.meaning;$('definition').textContent=w.definition;$('wordOrigin').textContent=w.origin;$('memoryLink').textContent=w.memory;$('originLookup').href='https://www.etymonline.com/word/'+encodeURIComponent(w.word);$('example').textContent=(current.mode==='detective'||current.mode==='context'?w.context:w.situation).replace('___',w.word);$('feedbackBefore').textContent=w.before;$('feedbackMiddle').textContent=w.situation.replace('___',w.word);$('feedbackAfter').textContent=w.after;$('feedbackSimilar').textContent=w.similar;$('feedbackContrast').textContent=w.contrast;showLabContext(w,true);$('feedbackKnown').disabled=isKnown(w.word);$('feedbackKnown').textContent=isKnown(w.word)?'Already marked known':'Already know · skip future practice';$('sourceGlossPanel').hidden=!w.sourceOnly;if(w.sourceOnly){$('dictLookup').href='https://en.wiktionary.org/wiki/'+encodeURIComponent(w.word);$('sourceGloss').value=w.note||'';$('glossStatus').textContent=w.noteType==='english-lab'?'Meaning saved previously in English Lab.':'';$('feedbackMiddle').textContent=archive.get(w.word)?.line||w.context.replace('___',w.word);$('example').textContent=archive.get(w.word)?.line||w.context.replace('___',w.word);$('feedbackSimilar').textContent='Not checked';$('feedbackContrast').textContent='Not checked'}$('selfGrade').hidden=!self;$('say').textContent=self?'말한 단어와 정답을 비교한 뒤 스스로 평가하세요.':'이번에는 문장 전체를 소리 내어 말해 보세요.';showBoostOffer();$('target').scrollIntoView({block:'nearest',behavior:'instant'})}
+function paintFeedback(label,self){stopFlash(false);const w=current.w;$('attempt').hidden=true;$('feedback').hidden=false;$('resultLabel').textContent=label;$('target').textContent=w.word;$('meaning').textContent=w.meaning;$('definition').textContent=w.definition;$('wordOrigin').textContent=w.origin;$('memoryLink').textContent=w.memory;$('originLookup').href='https://www.etymonline.com/word/'+encodeURIComponent(w.word);$('example').textContent=(current.mode==='detective'||current.mode==='context'?w.context:w.situation).replace('___',w.word);$('feedbackBefore').textContent=w.before;$('feedbackMiddle').textContent=w.situation.replace('___',w.word);$('feedbackAfter').textContent=w.after;$('feedbackSimilar').textContent=w.similar;$('feedbackContrast').textContent=w.contrast;showLabContext(w,true);$('feedbackKnown').disabled=isKnown(w.word);$('feedbackKnown').textContent=isKnown(w.word)?'Already marked known':'Already know · skip future practice';$('sourceGlossPanel').hidden=!w.sourceOnly;if(w.sourceOnly){$('dictLookup').href='https://en.wiktionary.org/wiki/'+encodeURIComponent(w.word);$('sourceGloss').value=w.note||'';$('glossStatus').textContent=w.noteType==='english-lab'?'Meaning saved previously in English Lab.':'';$('feedbackMiddle').textContent=archive.get(w.word)?.line||w.context.replace('___',w.word);$('example').textContent=archive.get(w.word)?.line||w.context.replace('___',w.word);$('feedbackSimilar').textContent='Not checked';$('feedbackContrast').textContent='Not checked'}$('studioRevealPanel').hidden=true;if(current.studio)renderStudioFeedback(current.studio,w);$('selfGrade').hidden=!self;$('say').textContent=self?'말한 단어와 정답을 비교한 뒤 스스로 평가하세요.':'이번에는 문장 전체를 소리 내어 말해 보세요.';showBoostOffer();$('target').scrollIntoView({block:'nearest',behavior:'instant'})}
 function spoken(){if(!current||current.answered||current.speech)return;freeze();current.speech=true;current.inputMethod='spoken';paintFeedback('Compare your spoken answer',true)}
 function reveal(){if(!current||current.answered||current.speech)return;current.inputMethod='reveal';finish('missed');paintFeedback('Target word',false)}
 function grade(yes){if(!current||!current.speech||current.answered)return;finish(yes?(current.hints||current.retries?'assisted':'clean'):'missed');$('resultLabel').textContent=yes?'Self-assessed recall':'Keep practicing';$('say').textContent='이번에는 문장 전체를 소리 내어 말해 보세요.'}
@@ -345,14 +394,14 @@ function renderSummary(){const p=$('summaryStats'),rr=session.results;const avg=
 function dueLabel(r){if(!r)return 'Not started';if(r.due<=Date.now())return 'Due now';const diff=r.due-Date.now();if(diff<DAY)return 'In '+Math.max(1,Math.ceil(diff/60000))+' min';return 'In '+Math.ceil(diff/DAY)+' days'}
 function renderMemory(){
  renderStats('statsMemory');const q=$('search').value.trim().toLowerCase(),f=$('memoryFilter').value;
- let list=WORDS.filter(w=>{const r=records[w.word],known=isKnown(w.word);return (!q||(w.word+' '+w.meaning).toLowerCase().includes(q))&&(f==='known'?known:f==='all'||(!known&&(f==='due'&&r&&r.due<=Date.now()||f==='weak'&&r&&!strong(r)||f==='strong'&&strong(r)||f==='new'&&!r||f==='source'&&sourceWord(w.word)||f==='source-only'&&w.sourceOnly)))});
+ let list=WORDS.filter(w=>{const r=records[w.word],known=isKnown(w.word);return (!q||(w.word+' '+w.meaning).toLowerCase().includes(q))&&(f==='known'?known:f==='all'||(!known&&(f==='due'&&r&&r.due<=Date.now()||f==='weak'&&r&&!strong(r)||f==='strong'&&strong(r)||f==='new'&&!r||f==='source'&&sourceWord(w.word)||f==='source-only'&&w.sourceOnly||f==='studio'&&studioEntries.has(w.word)||f==='candidates'&&w.sourceOnly&&!hasStudyHint(w))))});
  list.sort((a,b)=>+(isKnown(a.word))-+(isKnown(b.word))||+(!!records[b.word])-+(!!records[a.word])||(records[a.word]?.level||0)-(records[b.word]?.level||0)||a.word.localeCompare(b.word));
  if(q!==sourceMemQuery||f!==sourceMemFilter){sourceQueuePage=0;sourceMemQuery=q;sourceMemFilter=f}
  const pageSize=100, pages=Math.max(1,Math.ceil(list.length/pageSize));sourceQueuePage=Math.min(sourceQueuePage,pages-1);
  const p=$('memoryList');p.replaceChildren();$('memoryCount').textContent=list.length+' words';$('memoryPages').hidden=pages===1;$('memoryPageText').textContent='Page '+(sourceQueuePage+1)+' / '+pages;$('memoryPrev').disabled=sourceQueuePage===0;$('memoryNext').disabled=sourceQueuePage>=pages-1;
  for(const w of list.slice(sourceQueuePage*pageSize,(sourceQueuePage+1)*pageSize)){
   const r=records[w.word],known=isKnown(w.word),d=el('div',undefined,'memoryitem'),l=el('div');l.append(el('b',w.word),el('span',w.meaning,'small'));
-  if(sourceWord(w.word))l.append(el('span',w.sourceOnly?'Source-only · '+(w.note?'meaning saved':'meaning to check'):'English Lab / imported source','source-pill'));
+  if(studioEntries.has(w.word))l.append(el('span','Learning Studio · saved explanation','source-pill'));else if(sourceWord(w.word))l.append(el('span',w.sourceOnly?'Source-only · '+(w.note?'meaning saved':'raw candidate'):'English Lab / imported source','source-pill'));
   const meter=el('div',undefined,'level');meter.setAttribute('aria-label','Practice level '+(r?.level||0)+' out of 5');for(let i=1;i<=5;i++)meter.append(el('i',undefined,i<=(r?.level||0)?'on':''));l.append(meter);
   const right=el('div',undefined,'right');right.append(el('span',known?'Already know':dueLabel(r),'status '+(known||strong(r)?'good':'')),el('div',r?r.attempts+' tries · '+(w.sourceOnly?'source recall':r.successModes.length+'/4 modes'):'New word','small'));
   if(sourceKnown.has(w.word)){right.append(el('div','Known in English Lab','small'))}else{const b=el('button',localKnown(w.word)?'Restore to practice':'Already know','secondary known-action');b.type='button';b.onclick=()=>{localKnown(w.word)?unmarkKnown(w.word):markKnown(w.word)};right.append(b)}
@@ -498,6 +547,153 @@ async function savePersonalMeaning(){
  refreshActive();await archiveSaveChain;if(owner!==bridgeOwner||current?.w.word!==word)return;$('glossStatus').textContent=archiveWritable&&!archiveChanged?(x.note?'Saved on this device.':'Personal meaning removed.'):'Could not save permanently. Try again.';
 }
 
+// Learning Studio bridge: read cached, user-selected AI explanations and saved vocabulary.
+// No API calls and no writes to English Lab; line-level explanations are not treated as dictionary definitions.
+let studioEntries=new Map(),studioLineCount=0,studioUnmapped=0;
+function studioWordKey(raw){
+ const s=String(raw||'').trim().toLowerCase().replace(/[’']s$/,'');
+ return FORM_MAP.get(s)||(/^[a-z]{3,28}$/.test(s)?s:null);
+}
+function studioLineKey(text){return cleanLine(String(text||'')).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim()}
+function usableStudioCue(x){return x&&typeof x.text==='string'&&!!cleanLine(x.text)&&typeof x.sourceId==='string'}
+function studioCue(record){
+ if(usableStudioCue(record.cue))return record.cue;
+ if(usableStudioCue(record))return record;
+ return null;
+}
+function studioTitle(cue){return [cue?.collection,cue?.season?'S'+cue.season:'',cue?.episode?'E'+cue.episode:'',cue?.sourceName].filter(Boolean).join(' · ')||'Learning Studio'}
+function maskStudio(text,word){
+ return masked(String(text||''),word).replace(/[A-Za-z]+(?:['’][A-Za-z]+)?/g,t=>{
+  const lower=t.toLowerCase();
+  return lower===word||lower===word+"'s"||lower===word+'’s'||(word.length>=4&&lower.startsWith(word)&&['s','es','ed','ing','ly','er','est','ness'].includes(lower.slice(word.length)))?'___':t
+ });
+}
+function mentionsWord(text,word){return maskStudio(text,word)!==String(text||'')}
+function trimHint(s,limit=720){
+ s=String(s||'').trim();
+ if(s.length<=limit)return s;
+ const end=s.lastIndexOf(' ',limit);return s.slice(0,end>limit*.7?end:limit)+'…';
+}
+// Explicit glossary markers are stronger than a mere word occurrence in prose.
+// Both English and Korean explanations may use Markdown or colon/arrow bullets.
+function exactTermMarker(answer,surface,word){
+ const p=surface===word?word:'(?:'+word+'|'+surface+')';
+ const r=new RegExp('(?:^|[\\s*_`"“(\u2022-])'+p+'(?:[*_`"”)]{0,3})\\s*(?:[:：=→–—-]|means\\b|뜻\\b|의미\\b)','im');
+ const bold=new RegExp('(?:\\*\\*|__|`)'+p+'(?:\\*\\*|__|`)','i');
+ return r.test(answer)||bold.test(answer);
+}
+function hintExcerpt(answer,word){
+ const lines=String(answer||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+ if(!lines.length)return '';
+ let idx=lines.findIndex(x=>mentionsWord(x,word));
+ if(idx<0)idx=0;
+ let excerpt=lines.slice(Math.max(0,idx-1),idx+3).join('\n');
+ if(excerpt.length<45&&lines.length>1)excerpt=lines.slice(0,5).join('\n');
+ return trimHint(maskStudio(excerpt,word),720);
+}
+function studioCandidates(cue,answer){
+ const candidates=new Map(),line=cleanLine(cue.text);
+ for(const raw of tokens(line)){
+  const lower=raw.toLowerCase(),word=studioWordKey(raw);
+  if(!word||candidates.has(word)||/[^a-z]/.test(lower))continue;
+  const explicit=exactTermMarker(answer,lower,word);
+  // For ordinary subtitles keep the existing basic-word filter; an explicitly
+  // explained simple word is eligible, but don't select incidental names or pronouns.
+  if(!explicit&&(!candidateToken(raw)||(!FORM_MAP.has(lower)&&raw!==lower)))continue;
+  if(explicit&&(/^(?:i|you|he|she|they|we|it|the|and|but|for|with|that|this|there|what|when|where|why|how|not|are|was|were|have|has|had|will|would|can|could|should|may|might|must|from|your|our|their|his|her|its|him|them|then|than)$/.test(lower)))continue;
+  const score=(explicit?65:0)+(mentionsWord(answer,word)?20:0)+(STATIC_WORDS.has(word)?6:0)+Math.min(14,word.length);
+  candidates.set(word,{word,score,explicit});
+ }
+ // Prefer explicitly discussed terms. If the explanation is line-level,
+ // keep at most two challenging candidates instead of treating every word as study material.
+ const ranked=[...candidates.values()].sort((a,b)=>b.score-a.score||a.word.localeCompare(b.word));
+ const explicit=ranked.filter(x=>x.explicit);return explicit.length?explicit.slice(0,3):ranked.slice(0,2);
+}
+function buildStudio(data){
+ const result=new Map(),seenLines=new Set(),docs=new Map();
+ let count=0,unmapped=0;
+ const isKnownLine=t=>data.knownLines.has(studioLineKey(t));
+ function getScene(cue,word){
+  const line=cleanLine(cue?.text||'');
+  if(!line)return {line:'',before:'',after:'',title:studioTitle(cue),time:'',docId:''};
+  let before='',after='';
+  const raw=data.docTexts.get(cue.sourceId);
+  if(raw&&!docs.has(cue.sourceId))docs.set(cue.sourceId,parseSource(raw));
+  const rows=docs.get(cue.sourceId)||[],time=String(cue.time||'').split('-->')[0].trim();
+  let idx=rows.findIndex(x=>studioLineKey(x.text)===studioLineKey(line)&&(!time||x.time===time));
+  if(idx<0)idx=rows.findIndex(x=>studioLineKey(x.text)===studioLineKey(line));
+  if(idx>=0){before=rows[idx-1]?.text?.slice(-250)||'';after=rows[idx+1]?.text?.slice(0,250)||''}
+  return {line,before,after,title:studioTitle(cue),time:String(cue.time||'').split('-->')[0].trim(),docId:String(cue.sourceId||'')};
+ }
+ function add(word,cue,answer,gloss,priority,date){
+  if(!word||data.known.has(word)||localKnown(word))return;
+  const scene=getScene(cue,word),raw=String(answer||'').trim().slice(0,12000),meaning=String(gloss||'').trim().slice(0,300);
+  if(!raw&&!meaning)return;
+  const isCloze=!!scene.line&&mentionsWord(scene.line,word);
+  const entry={word,...scene,answer:raw,gloss:meaning,priority,date:String(date||''),isCloze,
+   hint:raw?hintExcerpt(raw,word):maskStudio(meaning,word)};
+  const prev=result.get(word);
+  if(!prev||entry.priority>prev.priority||entry.priority===prev.priority&&entry.date>prev.date)result.set(word,entry);
+ }
+ const ordered=data.studioRows.slice().sort((a,b)=>String(b.explainedAt||b.updated||'').localeCompare(String(a.explainedAt||a.updated||'')));
+ for(const record of ordered){
+  const date=record.explainedAt||record.updated||'';
+  if(record.kind==='ai'||(record.kind==='memory'&&record.type==='line')){
+   const cue=record.kind==='ai'?studioCue(record):(record.examples||[]).find(x=>usableStudioCue(x)&&!isKnownLine(x.text))||{sourceId:'',text:record.term,time:''};
+   const answer=record.kind==='ai'?record.answer:record.meaning;
+   if(!cue||!cue.text||typeof answer!=='string'||!answer.trim()){unmapped++;continue}
+   if(isKnownLine(cue.text))continue;
+   const identity=studioLineKey(cue.text)+'\n'+String(answer).trim();
+   if(seenLines.has(identity))continue;seenLines.add(identity);count++;
+   for(const c of studioCandidates(cue,answer))add(c.word,cue,answer,'',100+c.score,date);
+  }else if(record.kind==='memory'&&record.type==='word'||record.kind==='card'){
+   const term=record.kind==='card'?record.phrase:record.term,word=studioWordKey(term),meaning=String(record.meaning||'').trim();
+   if(!word||!meaning)continue;
+   const cue=(record.examples||[]).find(x=>usableStudioCue(x)&&!isKnownLine(x.text))||null;
+   add(word,cue,'',meaning,300,date);
+  }
+ }
+ return {entries:result,lineCount:count,unmapped};
+}
+function installStudio(data){
+ const built=buildStudio(data);
+ studioEntries=built.entries;studioLineCount=built.lineCount;studioUnmapped=built.unmapped;
+ // Retain the 3,247 (or more) previously collected items. Only add missing
+ // selected terms, and keep their original scene as a compact archive item.
+ const extra=new Map();
+ for(const e of studioEntries.values()){
+  if(STATIC_WORDS.has(e.word))collected.add(e.word);
+  if(!archive.has(e.word)){
+   const line=e.line&&e.isCloze?e.line:e.word;
+   extra.set(e.word,{word:e.word,line,before:e.before,after:e.after,title:e.title,time:e.time,docId:e.docId,count:1,sources:1,note:e.gloss,noteType:e.gloss?'english-lab':''});
+  }else if(e.gloss&&!archive.get(e.word).note){
+   const x=archive.get(e.word);x.note=e.gloss;x.noteType='english-lab';archiveChanged=true;
+  }
+ }
+ archiveMerge(extra);
+}
+function studioFor(word){return studioEntries.get(word)||null}
+function hasStudyHint(w){return !w.sourceOnly||!!w.note||studioEntries.has(w.word)}
+function renderStudioQuestion(entry,w){
+ const line=entry.line;
+ $('question').textContent=entry.isCloze?maskStudio(line,w.word):(entry.gloss?maskStudio(entry.gloss,w.word):'Recall the selected Learning Studio word.');
+ $('modeTag').textContent='Learning Studio Recall';
+ $('questionNote').textContent=entry.isCloze?(w.sourceOnly?'Complete the original scene using its exact word.':'Recall the base word used in this scene.'):'Recall the word from its saved meaning.';
+ $('cue').hidden=!entry.isCloze||!(entry.gloss||w.note);$('cue').textContent=entry.isCloze&&(entry.gloss||w.note)?'Meaning: '+maskStudio(entry.gloss||w.note,w.word):'';
+ $('labScene').hidden=true;$('scenePanel').hidden=!line;
+ $('sceneTitle').textContent='Learning Studio · original scene';$('sceneSourceTitle').hidden=!line;
+ $('sceneBefore').textContent=maskStudio(entry.before,w.word);$('sceneMiddle').textContent='';$('sceneAfter').textContent=maskStudio(entry.after,w.word);$('sceneSourceTitle').textContent=maskStudio(entry.title,w.word);
+ $('studioHintPanel').hidden=!entry.hint||!entry.answer;
+ $('studioHintText').textContent=entry.answer?entry.hint:'';
+}
+function renderStudioFeedback(entry,w){
+ $('studioRevealPanel').hidden=!entry.answer&&!entry.gloss;
+ $('studioRevealText').textContent=entry.answer||entry.gloss;
+ if(entry.line){$('example').textContent=entry.line;$('feedbackBefore').textContent=entry.before;$('feedbackMiddle').textContent=entry.line;$('feedbackAfter').textContent=entry.after;$('labFeedback').hidden=false;$('labFeedbackText').textContent=entry.line;$('labFeedbackTitle').textContent=entry.title+(entry.time?' · '+entry.time:'')}
+ if(entry.gloss)$('meaning').textContent=entry.gloss;
+ if(w.sourceOnly&&entry.answer&&!entry.gloss&&!w.note){$('meaning').textContent='Learning Studio에 저장된 설명 ↓';$('definition').textContent='The saved, original AI explanation is shown below. It has not been converted into a dictionary definition.';}
+}
+
 function ownerNow(){
  try{const raw=localStorage.getItem(AUTH_KEY);if(!raw)return 'local';const a=JSON.parse(raw);const u=a?.user?.id||a?.currentSession?.user?.id;if(typeof u==='string'&&/^[0-9a-f-]{36}$/i.test(u))return u;return null}catch(e){return null}
 }
@@ -511,13 +707,13 @@ function activeWords(){
  WORDS.splice(0,WORDS.length,...LEXICON.filter(w=>set.has(w.word)),...dynamic);
 }
 function resetBridge(owner){
- const changed=bridgeOwner!==owner;bridgeOwner=owner;bridgeVersion++;archive=new Map();archiveLoaded=false;archiveWritable=false;archiveChanged=false;archiveLimitHit=false;lastScan=0;indexedCache.clear();sourceMatches.clear();manualMatches.clear();sourceKnown.clear();bridgeDocs=0;bridgeError='';localFileCount=0;
+ const changed=bridgeOwner!==owner;bridgeOwner=owner;bridgeVersion++;archive=new Map();studioEntries=new Map();studioLineCount=0;studioUnmapped=0;archiveLoaded=false;archiveWritable=false;archiveChanged=false;archiveLimitHit=false;lastScan=0;indexedCache.clear();sourceMatches.clear();manualMatches.clear();sourceKnown.clear();bridgeDocs=0;bridgeError='';localFileCount=0;
  collected=owner?readWordSet(BROWSER_WORD_KEY+owner):new Set();
  manualTerms=owner?readWordSet(MANUAL_SOURCE_KEY+owner):new Set();
  activeWords();derive();
  // Source text never crosses an account change, including a paused session.
  if(changed&&current){stopFlash(false);stopClock();session=null;current=null;show('home')}
- if(changed){$('labScene').hidden=true;$('labFeedback').hidden=true;$('labSceneText').textContent='';$('labFeedbackText').textContent='';$('labFeedbackTitle').textContent='';for(const id of ['labSceneBefore','labSceneAfter','labSceneTitle','sceneSourceTitle','sceneBefore','sceneMiddle','sceneAfter','question','example','target','meaning','definition','feedbackBefore','feedbackMiddle','feedbackAfter'])$(id).textContent='';$('sourceGloss').value=''}
+ if(changed){$('labScene').hidden=true;$('labFeedback').hidden=true;$('labSceneText').textContent='';$('labFeedbackText').textContent='';$('labFeedbackTitle').textContent='';for(const id of ['labSceneBefore','labSceneAfter','labSceneTitle','sceneSourceTitle','sceneBefore','sceneMiddle','sceneAfter','question','example','target','meaning','definition','feedbackBefore','feedbackMiddle','feedbackAfter','studioHintText','studioRevealText'])$(id).textContent='';$('sourceGloss').value=''}
 }
 function cleanLine(s){return s.replace(/<[^>]*>/g,'').replace(/\{\\[^}]*\}/g,'').replace(/\[[^\]]{0,120}\]/g,'').replace(/^\s*[A-Z][A-Z .'-]{1,35}:\s*/,'').replace(/&(?:amp|lt|gt|nbsp|quot);/g,' ').replace(/\s+/g,' ').trim()}
 function parseSource(s){
@@ -581,7 +777,7 @@ function openExistingLab(){
 }
 function readLab(db,owner,cache){
  return new Promise((resolve,reject)=>{
-  const found=new Map(),known=new Set(),glosses=new Map();let count=0,truncated=0;
+  const found=new Map(),known=new Set(),glosses=new Map(),studioRows=[],knownLines=new Set(),docTexts=new Map();let count=0,truncated=0;
   let t;
   try{t=db.transaction('records','readonly')}catch(e){reject(e);return}
   const q=t.objectStore('records').openCursor();
@@ -592,30 +788,36 @@ function readLab(db,owner,cache){
     const x=c.value;
     if(x&&x.owner===owner&&!x.deleted){
      if(x.kind==='doc'&&typeof x.text==='string'&&x.text.trim()){
-      count++;if(x.text.length>MAX_SOURCE_CHARS)truncated++;
+      count++;if(x.text.length>MAX_SOURCE_CHARS)truncated++;docTexts.set(String(x.id),x.text.slice(0,MAX_SOURCE_CHARS));
       const id=String(x.id),sig=String(x.updated||'')+':'+x.text.length+':'+String(x.name||'')+':'+String(x.collection||'');
       const old=cache.get(id);found.set(id,old?.sig===sig?old:{sig,items:scanDocument(x)});
      }else if(x.kind==='memory'&&x.type==='word'){
-      const term=String(x.term||'').toLowerCase().trim(),w=candidateToken(term);if(w){if(x.state==='known')known.add(w);if(typeof x.meaning==='string'&&x.meaning.trim())glosses.set(w,x.meaning.slice(0,300))}
-     }else if(x.kind==='study-sort'&&x.targets&&typeof x.targets==='object'){
+      const term=String(x.term||'').toLowerCase().trim(),w=studioWordKey(term);if(w){if(x.state==='known')known.add(w);else studioRows.push(x);if(typeof x.meaning==='string'&&x.meaning.trim())glosses.set(w,x.meaning.slice(0,300))}
+     }else if(x.kind==='memory'&&x.type==='line'){if(x.state==='known')knownLines.add(studioLineKey(x.term));else if(typeof x.meaning==='string'&&x.meaning.trim())studioRows.push(x)}
+     else if(x.kind==='ai'&&typeof x.answer==='string'&&x.answer.trim())studioRows.push(x);
+     else if(x.kind==='card'&&typeof x.meaning==='string'&&x.meaning.trim())studioRows.push(x);
+     else if(x.kind==='study-sort'&&x.targets&&typeof x.targets==='object'){
       for(const targets of Object.values(x.targets))if(Array.isArray(targets))for(const item of targets){if(item?.type!=='word'||typeof item.meaning!=='string'||!item.meaning.trim())continue;const w=candidateToken(String(item.term||'').trim());if(w&&!glosses.has(w))glosses.set(w,item.meaning.slice(0,300))}
      }
     }
     c.continue();
    }catch(e){reject(e);try{t.abort()}catch(_){}}
   };
-  t.oncomplete=()=>resolve({found,known,glosses,count,truncated});
+  t.oncomplete=()=>resolve({found,known,glosses,count,truncated,studioRows,knownLines,docTexts});
  });
 }
 function updateBridgePanel(){
- const linked=WORDS.filter(w=>sourceWord(w.word)),ready=linked.filter(w=>!isKnown(w.word)&&!w.sourceOnly),other=linked.filter(w=>!isKnown(w.word)&&w.sourceOnly);
- $('bridgeCount').textContent=(ready.length+other.length)+' collected words to study';
- $('bridgeSources').textContent=String(bridgeDocs+localFileCount);$('bridgeReady').textContent=String(ready.length);$('bridgeNew').textContent=String(other.length);
- const summary=bridgeDocs+' English Lab text'+(bridgeDocs===1?'':'s')+' scanned · '+linked.length+' distinct saved words'+(linked.length-ready.length-other.length?' · '+(linked.length-ready.length-other.length)+' already known':'')+(localFileCount?' · '+localFileCount+' imported file(s)':'');
- $('bridgeStatus').textContent=bridgeBusy?'Collecting vocabulary from all texts on this device…':bridgeError||(bridgeDocs||linked.length?summary+(archiveLimitHit?' · Archive limit reached.':''):'No synced text found on this device. Open English Lab and sync, then collect words.');
- $('bridgeButton').disabled=bridgeBusy;$('bridgeImport').disabled=bridgeBusy;$('bridgePractice').disabled=!ready.length&&!other.length;$('bridgeNewPractice').disabled=!other.length;
+ const linked=WORDS.filter(w=>sourceWord(w.word)),ready=linked.filter(w=>!isKnown(w.word)&&hasStudyHint(w)),raw=linked.filter(w=>!isKnown(w.word)&&!hasStudyHint(w)),dictionary=linked.filter(w=>!isKnown(w.word)&&!w.sourceOnly),sourceOnly=linked.filter(w=>!isKnown(w.word)&&w.sourceOnly);
+ const studio=WORDS.filter(w=>!isKnown(w.word)&&studioEntries.has(w.word));
+ $('bridgeCount').textContent=ready.length+' study-ready · '+raw.length+' raw candidates';
+ $('bridgeSources').textContent=String(bridgeDocs+localFileCount);$('bridgeReady').textContent=String(dictionary.length);$('bridgeNew').textContent=String(sourceOnly.length);
+ $('studioWordCount').textContent=String(studio.length);
+ $('studioStatus').textContent=studioLineCount+' saved explained lines · '+studio.length+' selected words'+(studioUnmapped?' · '+studioUnmapped+' explanations need source metadata':'')+'. No new AI request.';
+ $('studioPractice').disabled=!studio.length;$('studioRefresh').disabled=bridgeBusy;
+ const summary=bridgeDocs+' English Lab text'+(bridgeDocs===1?'':'s')+' scanned · '+linked.length+' distinct saved words'+(linked.length-ready.length-raw.length?' · '+(linked.length-ready.length-raw.length)+' already known':'')+(localFileCount?' · '+localFileCount+' imported file(s)':'');
+ $('bridgeStatus').textContent=bridgeBusy?'Reading saved vocabulary and Learning Studio on this device…':bridgeError||(bridgeDocs||linked.length?summary+(archiveLimitHit?' · Archive limit reached.':''):'No synced text found on this device. Open English Lab and sync, then refresh.');
+ $('bridgeButton').disabled=bridgeBusy;$('bridgeImport').disabled=bridgeBusy;$('bridgePractice').disabled=!ready.length;$('bridgeNewPractice').disabled=!raw.length;
 }
-
 async function syncBridge(force=false){
  const owner=ownerNow();
  if(owner!==bridgeOwner)resetBridge(owner);
@@ -637,7 +839,7 @@ async function syncBridge(force=false){
   for(const info of data.found.values())for(const x of info.items.values())mergeMatch(sourceMatches,x);
   for(const x of manualMatches.values())mergeMatch(sourceMatches,x);
   for(const x of sourceMatches.values()){if(data.glosses.has(x.word)){x.note=data.glosses.get(x.word);x.noteType='english-lab'}if(STATIC_WORDS.has(x.word)&&!isKnown(x.word))collected.add(x.word)}
-  archiveMerge(sourceMatches);sourceMatches=new Map(archive);persistArchive();await archiveSaveChain;if(v!==bridgeVersion||owner!==ownerNow())return;
+  archiveMerge(sourceMatches);installStudio(data);sourceMatches=new Map(archive);persistArchive();await archiveSaveChain;if(v!==bridgeVersion||owner!==ownerNow())return;
   saveWordSet(BROWSER_WORD_KEY+owner,collected);
   if(data.truncated)bridgeError=data.count+' sources scanned · '+data.truncated+' large source(s) scanned up to 2 million characters.';
  }catch(e){if(v===bridgeVersion)bridgeError='English Lab could not be read. Open it first, then tap Collect words from all texts.'}
@@ -682,7 +884,7 @@ function showLabContext(w,answer=false){
 function startBridge(){
  markedKnown=readWordSet(KNOWN_KEY);resetBridge(ownerNow());activeWords();
  $('bridgeButton').onclick=()=>syncBridge(true);
- $('bridgePractice').onclick=()=>launch('mixed','English Lab',false);$('bridgeNewPractice').onclick=()=>launch('mixed','New source words',false);$('saveGloss').onclick=savePersonalMeaning;$('feedbackKnown').onclick=()=>{if(current?.answered){markKnown(current.w.word);$('feedbackKnown').disabled=true;$('feedbackKnown').textContent='Already marked known'}else toast('Compare and grade the answer first.')};
+ $('studioPractice').onclick=()=>launch('mixed','Learning Studio',false);$('studioRefresh').onclick=()=>syncBridge(true);$('bridgePractice').onclick=()=>launch('mixed','English Lab',false);$('bridgeNewPractice').onclick=()=>launch('mixed','New source words',false);$('saveGloss').onclick=savePersonalMeaning;$('feedbackKnown').onclick=()=>{if(current?.answered){markKnown(current.w.word);$('feedbackKnown').disabled=true;$('feedbackKnown').textContent='Already marked known'}else toast('Compare and grade the answer first.')};
  $('memoryPrev').onclick=()=>{sourceQueuePage=Math.max(0,sourceQueuePage-1);renderMemory()};$('memoryNext').onclick=()=>{sourceQueuePage++;renderMemory()};
  $('bridgeImport').onclick=()=>$('bridgeFile').click();
  $('bridgeFile').onchange=async e=>{try{await importSourceFiles(Array.from(e.target.files||[]))}finally{$('bridgeFile').value=''}};
