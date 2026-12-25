@@ -13,9 +13,28 @@
 .episodeActions>.episodeRemove{margin-left:auto}
 .episodePanel .sortInfo{margin:5px 2px 2px;line-height:1.4}
 @media(max-width:650px){#reader .cueSelect,#study .studioRow .cueSelect{min-height:44px}.episodeActions>button,.episodeActions>select{min-height:44px}}
- [hidden]{display:none!important}</style><main><a href="index.html">← Digital Workshop</a><header><small>TOM & CLARA / V1.6.2</small><h1>English Lab</h1><p>From understanding English to living in English.</p><div class="tools"><button data-tab="search">Search SubDL</button><button data-tab="import">Import Files</button><button data-tab="library">My Library</button><button data-tab="study">Learning Studio</button></div></header><section id="account"><small id="status" role="status">Local mode</small><form id="login" class="tools"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Sign in</button></form><div class="tools"><button id="sync">Sync now</button><button id="out">Sign out</button><button id="backup">Backup library</button></div></section><details id="costPanel"><summary>AI Usage &amp; Cost (estimated)</summary><div class="costgrid"><div><small>Last request (V1.6)</small><strong id="costLast">—</strong></div><div><small>Today (V1.6)</small><strong id="costToday">$0</strong></div><div><small>This month (V1.6)</small><strong id="costMonth">$0</strong></div><div><small>Recorded all-time</small><strong id="costTotal">$0</strong></div></div><p><small>GPT-6 Luna standard input/output estimate; old records have no reliable daily dates. Actual billing may differ. Monthly budget target $10 (not an enforced limit).</small></p></details><section id="search"><h2>Search SubDL</h2><form id="searchForm" class="tools"><input name="title" value="Slow Horses" required><select name="type"><option value="tv">TV series</option><option value="movie">Movie</option></select><label>Season <input name="season" type="number" min="1" value="1" style="width:80px"></label><label>Episode <input name="episode" type="number" min="1" placeholder="All" style="width:80px"></label><button>Search</button><button type="button" id="cleanSearch">Clean</button></form><p>English subtitles · Sign in required. Import only files you have permission to use.</p><div id="results"></div></section><section id="import" hidden><h2>Import Files</h2><label>Series / collection <input id="collection" value="The Diplomat"></label><div class="drop" id="drop"><h3>Drop files here</h3><p>ZIP · SRT · VTT · TXT · PDF</p><input id="files" type="file" multiple accept=".zip,.srt,.vtt,.txt,.pdf"></div><p id="importStatus" role="status"></p></section><section id="library" hidden><h2>My Library</h2><input id="filter" type="search" placeholder="Find series or episode"><p id="sortStatus" role="status"></p><button id="cancelSort" hidden>Pause AI Sort</button><div id="items"></div></section><section id="read" hidden><div id="readerTop"><button id="backLibrary">← Back to Library</button><h2 id="reading"></h2><div class="tools" id="readerMode"><button id="originalMode">Original</button><button id="studyMode">Study</button><small id="readerCount"></small><label><input type="checkbox" id="showFamiliar"> Show previously covered lines</label></div><input id="cueFilter" placeholder="Search within subtitle"></div><div id="reader"></div></section><section id="study" hidden><h2>Learning Studio</h2><h3>Personal Learning Memory</h3><p id="memoryCount"></p><div class="tools"><select id="memoryFilter" aria-label="Learning type"><option value="all">All</option><option value="expression">Expressions</option><option value="word">Vocabulary</option><option value="learning">Learning</option><option value="known">Known words / expressions</option><option value="listening">Listening</option></select><input id="memoryQuery" type="search" placeholder="Find word or expression"></div><div id="memoryCards"></div><h3>Previous saved expressions</h3><p>Save expressions from the reader, add your own meaning and practice recalling them.</p><form id="expression"><input name="phrase" placeholder="English expression" required><textarea name="meaning" placeholder="Meaning / Korean / example"></textarea><button>Save expression</button></form><div id="cards"></div></section><footer><small>Private learning library · Local backup recommended · Synthetic speech, not original actor audio.</small></footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
-const $=id=>document.getElementById(id), URL0='https://fudtyrfcltxrffultgnz.supabase.co', KEY='sb_publishable_wwaedN6MGVJpjpO1ahOY4A_yQw0m-m_';let client=window.supabase?.createClient(URL0,KEY), user=null, active=null, docs=[], cards=[], db, busy=false, syncAgain=false, libraryScroll=0, librarySelected=null, studioSelected=null, studioRevealed=false;const msg=x=>$('status').textContent=x;const el=(tag,t)=>{let e=document.createElement(tag);e.textContent=t;return e};function btn(t,f){let b=el('button',t);b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){msg(e.message);alert(e.message)}finally{b.disabled=false}};return b}function tab(t){for(let id of ['search','import','library','study','read'])$(id).hidden=id!==t;document.body.classList.toggle('reading-mode',t==='read');window.scrollTo(0,0);if(t==='read')refreshReaderVisibility()}$('backLibrary').onclick=()=>{speechSynthesis.cancel();tab('library');window.scrollTo(0,libraryScroll)};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('english-lab-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('records',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}function tx(mode,fn){return new Promise((ok,no)=>{let t=db.transaction('records',mode),r=fn(t.objectStore('records'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}async function refresh(){let all=await tx('readonly',s=>s.getAll());allOwnerRecords=all.filter(x=>x.owner===(user?.id||'local'));all=allOwnerRecords.filter(x=>!x.deleted);memories=all.filter(x=>x.kind==='memory');ledger=allOwnerRecords.filter(x=>x.kind==='usage');docs=all.filter(x=>x.kind==='doc');cards=all.filter(x=>x.kind==='card');studyRecords=new Map(all.filter(x=>x.kind==='study-sort'&&x.version===SORT_VERSION).map(x=>[x.sourceId,x]));indexLearning();render();renderMemory();showCosts();refreshReaderVisibility()}async function save(x){x.owner=user?.id||'local';x.updated=new Date().toISOString();x.dirty=true;await tx('readwrite',s=>s.put(x));await refresh()}async function remove(x){if(sortJob?.id===x.id)throw Error('Pause AI sorting before removing this episode.');if(!confirm('Remove '+(x.name||x.phrase||x.term||'this item')+' from your library?'))return;await save({...x,deleted:true});if(active?.id===x.id){active=null;$('reader').replaceChildren();tab('library')}await sync()}
+ 
+/* V1.6.3: original reading, previously explained cues in warm yellow. */
+#reader .cueSelect.explained{color:#f5d36b}
+#reader .cue.selected .cueSelect.explained{color:#ffe08a}
+#reader .cueSelect.explained:hover{color:#ffe9a7}
+#reader .aiAnswer{overflow-wrap:anywhere}
+ [hidden]{display:none!important}</style><main><a href="index.html">← Digital Workshop</a><header><small>TOM & CLARA / V1.6.3</small><h1>English Lab</h1><p>From understanding English to living in English.</p><div class="tools"><button data-tab="search">Search SubDL</button><button data-tab="import">Import Files</button><button data-tab="library">My Library</button><button data-tab="study">Learning Studio</button></div></header><section id="account"><small id="status" role="status">Local mode</small><form id="login" class="tools"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Sign in</button></form><div class="tools"><button id="sync">Sync now</button><button id="out">Sign out</button><button id="backup">Backup library</button></div></section><details id="costPanel"><summary>AI Usage &amp; Cost (estimated)</summary><div class="costgrid"><div><small>Last request (V1.6)</small><strong id="costLast">—</strong></div><div><small>Today (V1.6)</small><strong id="costToday">$0</strong></div><div><small>This month (V1.6)</small><strong id="costMonth">$0</strong></div><div><small>Recorded all-time</small><strong id="costTotal">$0</strong></div></div><p><small>GPT-6 Luna standard input/output estimate; old records have no reliable daily dates. Actual billing may differ. Monthly budget target $10 (not an enforced limit).</small></p></details><section id="search"><h2>Search SubDL</h2><form id="searchForm" class="tools"><input name="title" value="Slow Horses" required><select name="type"><option value="tv">TV series</option><option value="movie">Movie</option></select><label>Season <input name="season" type="number" min="1" value="1" style="width:80px"></label><label>Episode <input name="episode" type="number" min="1" placeholder="All" style="width:80px"></label><button>Search</button><button type="button" id="cleanSearch">Clean</button></form><p>English subtitles · Sign in required. Import only files you have permission to use.</p><div id="results"></div></section><section id="import" hidden><h2>Import Files</h2><label>Series / collection <input id="collection" value="The Diplomat"></label><div class="drop" id="drop"><h3>Drop files here</h3><p>ZIP · SRT · VTT · TXT · PDF</p><input id="files" type="file" multiple accept=".zip,.srt,.vtt,.txt,.pdf"></div><p id="importStatus" role="status"></p></section><section id="library" hidden><h2>My Library</h2><input id="filter" type="search" placeholder="Find series or episode"><p id="sortStatus" role="status"></p><button id="cancelSort" hidden>Pause AI Sort</button><div id="items"></div></section><section id="read" hidden><div id="readerTop"><button id="backLibrary">← Back to Library</button><h2 id="reading"></h2><div class="tools" id="readerMode"><small id="readerCount"></small></div><input id="cueFilter" placeholder="Search within subtitle"></div><div id="reader"></div></section><section id="study" hidden><h2>Learning Studio</h2><h3>Personal Learning Memory</h3><p id="memoryCount"></p><div class="tools"><select id="memoryFilter" aria-label="Learning type"><option value="ai" selected>AI-explained lines</option><option value="all">All saved items</option><option value="expression">Expressions</option><option value="word">Vocabulary</option><option value="learning">Learning</option><option value="known">Known words / expressions</option><option value="listening">Listening</option></select><input id="memoryQuery" type="search" placeholder="Find sentence, word or expression"></div><div id="memoryCards"></div><div id="legacySection" hidden><h3>Previous saved expressions</h3><p>Previously saved expressions and personal notes.</p><form id="expression"><input name="phrase" placeholder="English expression" required><textarea name="meaning" placeholder="Meaning / Korean / example"></textarea><button>Save expression</button></form><div id="cards"></div></div></section><footer><small>Private learning library · Local backup recommended · Synthetic speech, not original actor audio.</small></footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
+const $=id=>document.getElementById(id), URL0='https://fudtyrfcltxrffultgnz.supabase.co', KEY='sb_publishable_wwaedN6MGVJpjpO1ahOY4A_yQw0m-m_';let client=window.supabase?.createClient(URL0,KEY), user=null, active=null, docs=[], cards=[], db, busy=false, syncAgain=false, libraryScroll=0, librarySelected=null, studioSelected=null, studioRevealed=false;const msg=x=>$('status').textContent=x;const el=(tag,t)=>{let e=document.createElement(tag);e.textContent=t;return e};function btn(t,f){let b=el('button',t);b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){msg(e.message);alert(e.message)}finally{b.disabled=false}};return b}function tab(t){for(let id of ['search','import','library','study','read'])$(id).hidden=id!==t;document.body.classList.toggle('reading-mode',t==='read');window.scrollTo(0,0);if(t==='read')refreshReaderVisibility();if(t==='study'){studioSelected=null;studioRevealed=false;$('memoryFilter').value='ai';$('memoryQuery').value='';renderMemory()}}$('backLibrary').onclick=()=>{speechSynthesis.cancel();tab('library');window.scrollTo(0,libraryScroll)};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('english-lab-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('records',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}function tx(mode,fn){return new Promise((ok,no)=>{let t=db.transaction('records',mode),r=fn(t.objectStore('records'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}let refreshEpoch=0;
+async function refresh(){
+ const epoch=++refreshEpoch,owner=user?.id||'local';
+ const snapshot=(await tx('readonly',s=>s.getAll())).filter(x=>x.owner===owner);
+ if(epoch!==refreshEpoch||owner!==(user?.id||'local'))return;
+ const hydrated=await hydrateExplanationSources(owner,snapshot);
+ if(epoch!==refreshEpoch||owner!==(user?.id||'local'))return;
+ allOwnerRecords=hydrated;
+ const all=hydrated.filter(x=>!x.deleted);
+ memories=all.filter(x=>x.kind==='memory');ledger=hydrated.filter(x=>x.kind==='usage');
+ docs=all.filter(x=>x.kind==='doc');cards=all.filter(x=>x.kind==='card');
+ studyRecords=new Map(all.filter(x=>x.kind==='study-sort'&&x.version===SORT_VERSION).map(x=>[x.sourceId,x]));
+ indexLearning();indexExplanations(all);render();renderMemory();showCosts();refreshReaderVisibility();
+}async function save(x){x.owner=user?.id||'local';x.updated=new Date().toISOString();x.dirty=true;await tx('readwrite',s=>s.put(x));await refresh()}async function remove(x){if(sortJob?.id===x.id)throw Error('Pause AI sorting before removing this episode.');if(!confirm('Remove '+(x.name||x.phrase||x.term||'this item')+' from your library?'))return;await save({...x,deleted:true});if(active?.id===x.id){active=null;$('reader').replaceChildren();tab('library')}await sync()}
 // V1.6.1: pull first, then publish pending changes. A known line cannot be
 // accidentally changed back to learning by an older device's pending save.
 const isKnownLineRecord=x=>x&&!x.deleted&&x.kind==='memory'&&x.type==='line'&&x.state==='known';
@@ -90,23 +109,99 @@ document.addEventListener('visibilitychange',resumeSync);
 window.addEventListener('focus',resumeSync);
 async function call(name,body){if(!user)throw Error('Sign in first');let {data}=await client.auth.getSession();if(data.session?.user?.id!==user.id)throw Error('Session changed. Sign in again.');let r=await fetch(URL0+'/functions/v1/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('API '+r.status+' — '+(await r.text()).slice(0,300));return r}
 let searchVersion=0;$('cleanSearch').onclick=()=>{searchVersion++;$('results').replaceChildren()};$('searchForm').onsubmit=async e=>{e.preventDefault();const version=++searchVersion;let f=new FormData(e.target),body=Object.fromEntries(f);$('results').textContent='Searching…';try{let r=await call('subdl-search',body),d=await r.json();if(version!==searchVersion)return;if(!d.status)throw Error('Search failed');$('results').replaceChildren();for(let x of d.subtitles||[]){let c=el('div','');c.className='card';c.append(el('b',x.release_name||x.name||'Subtitle'),el('p',`${x.lang||'English'} · ${x.author||''} · Season ${x.season??'—'} / Episode ${x.episode??'All'}`),btn('Import',async()=>{let z=await call('subdl-download',{n_id:x.n_id});await ingest(new File([await z.blob()], 'subtitles.zip'),body.title,{season:x.season||body.season,episode:x.episode});tab('library');await sync()}));$('results').append(c)}if(!$('results').children.length)$('results').textContent='No subtitles found.'}catch(e){if(version===searchVersion)$('results').textContent=e.message}};
-async function ingest(file,collection,meta={}){if(file.size>15*1024*1024)throw Error('File exceeds 15 MB');let list=[];let archiveSeason=details({name:file.name}).season;if(/\.zip$/i.test(file.name)){let z=await JSZip.loadAsync(file);for(let x of Object.values(z.files)){if(!x.dir&&/\.(srt|vtt|txt|pdf)$/i.test(x.name)){if(list.length>=100||x._data?.uncompressedSize>5*1024*1024)throw Error('ZIP limit exceeded');list.push([x.name.split('/').pop(),await x.async('uint8array')])}}}else list.push([file.name,new Uint8Array(await file.arrayBuffer())]);let total=0;for(let [name,bytes] of list){total+=bytes.length;if(total>30*1024*1024)throw Error('Expanded archive too large');if(!/\.(srt|vtt|txt|pdf)$/i.test(name))continue;let pdf=/\.pdf$/i.test(name),text=pdf?'':new TextDecoder().decode(bytes),binary=pdf?Array.from(bytes,b=>String.fromCharCode(b)).join(''):'';let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');let id=(user?.id||'local')+':'+hash;let old=await tx('readonly',s=>s.get(id));if(old&&!old.deleted)continue;let doc={id,kind:'doc',collection,name,season:meta.season||archiveSeason||null,episode:meta.episode||(archiveSeason?Number(name.match(/^(\d{1,2})[ ._-]/)?.[1])||null:null),text,pdf:pdf?btoa(binary):null};await save(doc);if(!pdf)await ensureStudy(doc)}return list.length}
+async function ingest(file,collection,meta={}){if(file.size>15*1024*1024)throw Error('File exceeds 15 MB');let list=[];let archiveSeason=details({name:file.name}).season;if(/\.zip$/i.test(file.name)){let z=await JSZip.loadAsync(file);for(let x of Object.values(z.files)){if(!x.dir&&/\.(srt|vtt|txt|pdf)$/i.test(x.name)){if(list.length>=100||x._data?.uncompressedSize>5*1024*1024)throw Error('ZIP limit exceeded');list.push([x.name.split('/').pop(),await x.async('uint8array')])}}}else list.push([file.name,new Uint8Array(await file.arrayBuffer())]);let total=0;for(let [name,bytes] of list){total+=bytes.length;if(total>30*1024*1024)throw Error('Expanded archive too large');if(!/\.(srt|vtt|txt|pdf)$/i.test(name))continue;let pdf=/\.pdf$/i.test(name),text=pdf?'':new TextDecoder().decode(bytes),binary=pdf?Array.from(bytes,b=>String.fromCharCode(b)).join(''):'';let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');let id=(user?.id||'local')+':'+hash;let old=await tx('readonly',s=>s.get(id));if(old&&!old.deleted)continue;let doc={id,kind:'doc',collection,name,season:meta.season||archiveSeason||null,episode:meta.episode||(archiveSeason?Number(name.match(/^(\d{1,2})[ ._-]/)?.[1])||null:null),text,pdf:pdf?btoa(binary):null};await save(doc)}return list.length}
 async function importFiles(files){try{let n=0;for(let f of files)n+=await ingest(f,$('collection').value.trim()||'Unsorted');$('importStatus').textContent=n+' supported files processed (duplicates skipped).';await sync();tab('library')}catch(e){$('importStatus').textContent=e.message}}$('files').onchange=e=>importFiles(e.target.files);$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');importFiles(e.dataTransfer.files)};
 function parse(t){return t.replace(/^\uFEFF/,'').replace(/\r/g,'').split(/\n\s*\n/).map(b=>{let l=b.split('\n'),i=l.findIndex(x=>x.includes('-->'));return i<0?{time:'',text:b}:{time:l[i],text:l.slice(i+1).join('\n').replace(/<[^>]*>/g,'')}}).filter(x=>x.text.trim()&&x.text!=='WEBVTT')}
 const displayLine=t=>String(t||'').replace(/\s+/g,' ').trim();
-function read(d,study=false){showFamiliar=false;$('showFamiliar').checked=false;libraryScroll=window.scrollY;active=d;readerStudy=study;$('reading').textContent=d.name;$('cueFilter').value='';renderReader();tab('read')}function renderReader(){let r=$('reader');r.replaceChildren();if(!active)return;$('readerMode').hidden=!!active.pdf;$('originalMode').disabled=!readerStudy;$('studyMode').disabled=!!readerStudy||!studyFor(active);if(active.pdf){r.append(btn('Open PDF',()=>{let u=URL.createObjectURL(new Blob([Uint8Array.from(atob(active.pdf),c=>c.charCodeAt(0))],{type:'application/pdf'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}));return}let visible=visibleReaderCues();updateReaderCount(visible);if(!visible.length)r.append(emptyReader());for(let c of visible){let x=el('div','');x.className='cue';x.dataset.cueIndex=String(c.i);let pick=el('button',displayLine(c.text));pick.className='cueSelect';pick.setAttribute('aria-expanded','false');let panel=el('div','');panel.hidden=true;let result=el('div','');result.className='aiAnswer';result.setAttribute('role','status');let tools=el('div','');tools.className='tools';let owner=user?.id||'local', source=active.id, doc=active, explanation='';let cacheId=async()=>owner+':ai:v1:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source+'\n'+c.time+'\n'+c.text))),b=>b.toString(16).padStart(2,'0')).join('');let show=(d,cached)=>{explanation=d.answer;result.textContent=d.answer+'\n\n'+(cached?'Saved explanation · No new API request':'Estimated API cost: $'+Number(d.usage?.estimated_cost_usd||0).toFixed(6))};pick.onclick=async()=>{if(isKnownLine(c.text))return;let selected=r.querySelector('.cue.selected');if(selected===x){panel.hidden=true;x.classList.remove('selected');pick.setAttribute('aria-expanded','false');selected=null;return}if(selected){selected.classList.remove('selected');selected.querySelector('.cueSelect').setAttribute('aria-expanded','false');selected.lastElementChild.hidden=true}selected=x;x.classList.add('selected');panel.hidden=false;pick.setAttribute('aria-expanded','true');try{let id=await cacheId(),old=await tx('readonly',s=>s.get(id));if(old&&!old.deleted)show(old,true)}catch(e){result.textContent=e.message}};tools.append(btn('Listen',()=>{let u=new SpeechSynthesisUtterance(c.text);u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}),btn('AI Explain',async()=>{try{if(isKnownLine(c.text))return;if((user?.id||'local')!==owner)throw Error('Account changed. Reopen reader.');let id=await cacheId(),old=await tx('readonly',s=>s.get(id));if(old&&!old.deleted){show(old,true);return}if(isKnownLine(c.text))return;result.textContent='Clara is thinking…';let d=await (await call('english-ai',{text:c.text})).json();if(!d.status||!d.answer)throw Error('No AI explanation received');if((user?.id||'local')!==owner)throw Error('Account changed');show(d,false);await saveWithUsage({id,kind:'ai',answer:d.answer,usage:d.usage,model:d.model},d.usage,'AI Explain',source);await sync()}catch(e){result.textContent=e.message}}),btn('Save full line',async()=>{
- if((user?.id||'local')!==owner)throw Error('Account changed');
- if(!explanation){const id=await cacheId(),old=await tx('readonly',s=>s.get(id));if(old&&!old.deleted&&old.answer)show(old,true)}
- if(!explanation){notice.textContent='Use AI Explain first.';return}
- await storeMemory({type:'line',term:c.text,sense:'exact line',meaning:explanation},'learning',doc,c);notice.textContent='Saved to Learning Studio ✓'}));let notice=el('small','');notice.setAttribute('role','status');panel.append(tools,result,notice);appendLearningTools(tools,panel,doc,c,notice,()=>explanation);x.append(pick,panel);r.append(x)}}$('cueFilter').oninput=renderReader;$('filter').oninput=render;
+function read(d){
+ libraryScroll=window.scrollY;active=d;$('reading').textContent=d.name;$('cueFilter').value='';renderReader();tab('read');
+}
+const pendingExplanations=new Map();
+function currentOwner(){return user?.id||'local'}
+async function aiCacheId(owner,source,time,text){
+ const bytes=new TextEncoder().encode(source+'\n'+time+'\n'+text);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ return owner+':ai:v1:'+hash;
+}
+const exactCueKey=(sourceId,time,text)=>JSON.stringify([String(sourceId),String(time||''),String(text||'')]);
+function explanationFor(doc,c){return explanationByCue.get(exactCueKey(doc.id,c.time,c.text))}
+function markExplained(pick,doc,c,entry=explanationFor(doc,c)){
+ const explained=!!entry;
+ pick.classList.toggle('explained',explained);
+ pick.setAttribute('aria-label',displayLine(c.text)+(explained?' · AI explanation saved':''));
+}
+async function explainCue(owner,doc,c,id){
+ // A cached explanation is the study record; never bill again for rereading.
+ if(owner!==currentOwner())throw Error('Account changed. Reopen reader.');
+ const indexed=explanationFor(doc,c);
+ if(indexed)return {entry:indexed,cached:true};
+ const old=await tx('readonly',st=>st.get(id));
+ if(owner!==currentOwner())throw Error('Account changed. Reopen reader.');
+ if(old&&!old.deleted&&typeof old.answer==='string'&&old.answer.trim())return {entry:{record:old,answer:old.answer,cue:sourceExample(doc,c)},cached:true};
+ if(pendingExplanations.has(id))return pendingExplanations.get(id);
+ const task=(async()=>{
+  const d=await (await call('english-ai',{text:c.text})).json();
+  if(!d.status||typeof d.answer!=='string'||!d.answer.trim())throw Error('No AI explanation received');
+  if(owner!==currentOwner())throw Error('Account changed.');
+  const record={id,kind:'ai',answer:d.answer,usage:d.usage,model:d.model,cue:sourceExample(doc,c),explainedAt:new Date().toISOString(),reviews:0};
+  await saveWithUsage(record,d.usage,'AI Explain',doc.id);
+  return {entry:{record,answer:record.answer,cue:record.cue},cached:false};
+ })();
+ pendingExplanations.set(id,task);
+ try{return await task}finally{if(pendingExplanations.get(id)===task)pendingExplanations.delete(id)}
+}
+function renderReader(){
+ const r=$('reader');r.replaceChildren();if(!active)return;
+ $('readerMode').hidden=!!active.pdf;$('cueFilter').hidden=!!active.pdf;
+ if(active.pdf){
+  r.append(btn('Open PDF',()=>{let u=URL.createObjectURL(new Blob([Uint8Array.from(atob(active.pdf),c=>c.charCodeAt(0))],{type:'application/pdf'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}));return;
+ }
+ const visible=visibleReaderCues();updateReaderCount(visible);
+ if(!visible.length)r.append(emptyReader());
+ for(const c of visible){
+  const doc=active,owner=currentOwner(),x=el('div','');x.className='cue';x.dataset.cueIndex=String(c.i);
+  const pick=el('button',displayLine(c.text));pick.className='cueSelect';pick.setAttribute('aria-expanded','false');markExplained(pick,doc,c);
+  const panel=el('div','');panel.hidden=true;
+  const result=el('div','');result.className='aiAnswer';result.setAttribute('role','status');
+  const tools=el('div','');tools.className='tools';
+  const show=(entry,cached)=>{
+   markExplained(pick,doc,c,entry);
+   result.textContent=entry.answer+'\n\n'+(cached?'Saved in Learning Studio · No new API request':'Saved in Learning Studio ✓ · Estimated API cost: $'+Number(entry.record.usage?.estimated_cost_usd||0).toFixed(6));
+  };
+  pick.onclick=async()=>{
+   if(owner!==currentOwner())return;
+   const selected=r.querySelector('.cue.selected');
+   if(selected===x){panel.hidden=true;x.classList.remove('selected');pick.setAttribute('aria-expanded','false');return}
+   if(selected){selected.classList.remove('selected');selected.querySelector('.cueSelect').setAttribute('aria-expanded','false');selected.lastElementChild.hidden=true}
+   x.classList.add('selected');panel.hidden=false;pick.setAttribute('aria-expanded','true');
+   try{
+    const entry=explanationFor(doc,c);if(entry){show(entry,true);return}
+    const id=await aiCacheId(owner,doc.id,c.time,c.text),old=await tx('readonly',st=>st.get(id));
+    if(owner===currentOwner()&&old&&!old.deleted&&typeof old.answer==='string'&&old.answer.trim())show({record:old,answer:old.answer,cue:sourceExample(doc,c)},true);
+   }catch(e){result.textContent=e.message}
+  };
+  tools.append(
+   btn('Listen',()=>{let u=new SpeechSynthesisUtterance(displayLine(c.text));u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}),
+   btn('AI Explain',async()=>{
+    try{
+     const existing=explanationFor(doc,c);if(existing){show(existing,true);return}
+     result.textContent='Clara is thinking…';
+     const id=await aiCacheId(owner,doc.id,c.time,c.text),out=await explainCue(owner,doc,c,id);
+     if(owner===currentOwner()){show(out.entry,out.cached);if(!out.cached)await sync()}
+    }catch(e){result.textContent=e.message}
+   })
+  );
+  panel.append(tools,result);x.append(pick,panel);r.append(x);
+ }
+}
+$('cueFilter').oninput=renderReader;$('filter').oninput=render;
 function details(d){let n=d.name||'', m=n.match(/(?:^|[^a-z0-9])s(\d{1,2})[ ._-]*e(\d{1,3})/i)||n.match(/(?:^|[^0-9])(\d{1,2})x(\d{1,3})(?!\d)/i);let season=m?.[1]||n.match(/(?:^|[^a-z0-9])(?:season[ ._-]*|s)(\d{1,2})(?!\d)/i)?.[1]||d.season;let episode=m?.[2]||n.match(/(?:^|[^a-z0-9])(?:episode[ ._-]*|ep?[ ._-]*)(\d{1,3})(?!\d)/i)?.[1]||d.episode;if(!season&&!('season' in d)&&!d.pdf&&/^slow[ ._-]+horses$/i.test(d.collection||''))season=6;return {season:Number(season)||null,episode:Number(episode)||null}}
 function render(){let q=$('filter').value.toLowerCase(),root=$('items');root.replaceChildren();let groups=new Map();for(let d of docs){let m=details(d),collection=d.collection||'Unsorted';if(!(collection+' '+d.name+' Season '+(m.season||'Unknown')+' Episode '+(m.episode||'Unknown')).toLowerCase().includes(q))continue;let key=collection+'\n'+(m.season||'Unknown');if(!groups.has(key))groups.set(key,{collection,season:m.season,items:[]});groups.get(key).items.push({d,...m})}let last=null;for(let g of [...groups.values()].sort((a,b)=>a.collection.localeCompare(b.collection)||(a.season||999)-(b.season||999))){if(last!==g.collection){root.append(el('h3',g.collection));last=g.collection}root.append(el('h4',g.season?'Season '+g.season:'Season not identified / Other files'));for(let {d,episode} of g.items.sort((a,b)=>(a.episode||999)-(b.episode||999)||a.d.name.localeCompare(b.d.name))){let c=el('div','');c.className='cue';let pick=el('button',(episode?'Episode '+String(episode).padStart(2,'0')+' · ':'')+d.name);pick.className='cueSelect';let panel=el('div','');panel.className='episodePanel';let selected=librarySelected===d.id;panel.hidden=!selected;
  if(selected){
   const actions=el('div','');actions.className='tools episodeActions';
   actions.append(btn('Read Original',()=>read(d)));
-  const info=studyPanel(d,actions);
   const removeButton=btn('Remove',()=>remove(d));removeButton.className='episodeRemove';
-  actions.append(removeButton);panel.append(actions);if(info)panel.append(info);
+  actions.append(removeButton);panel.append(actions);
  }c.classList.toggle('selected',selected);pick.setAttribute('aria-expanded',String(selected));pick.onclick=()=>{librarySelected=selected?null:d.id;render();};c.append(pick,panel);root.append(c)}}if(!groups.size)root.textContent=docs.length?'No matching files.':'No files yet. Import a subtitle or search SubDL.';}$('expression').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),phrase=String(f.get('phrase')||'').trim(),meaning=String(f.get('meaning')||'').trim();if(!phrase)return;if(isKnownLine(phrase))return alert('This line is already known and excluded.');if(cards.some(c=>normalizeCue(c.phrase)===normalizeCue(phrase)&&String(c.meaning||'').trim()===meaning)||memories.some(m=>cleanTerm(m.term)===cleanTerm(phrase)&&String(m.meaning||'').trim()===meaning))return alert('This item is already saved.');await save({id:crypto.randomUUID(),kind:'card',phrase,meaning,reviews:0});e.target.reset();await sync()};$('backup').onclick=async()=>{let a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify({docs,cards,memories,usage:ledger,studyResults:[...studyRecords.values()],explanations:(await tx('readonly',s=>s.getAll())).filter(x=>x.owner===(user?.id||'local')&&x.kind==='ai'&&!x.deleted)})],{type:'application/json'}));a.download='english-lab-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 const SORT_VERSION=1, SORT_BATCH=15, MAX_AI_CUES=2000;
 let studyRecords=new Map(), sortJob=null, readerStudy=null;
@@ -176,13 +271,12 @@ function studyPanel(d,panel){
  let select=el('select','');select.setAttribute('aria-label','Study intensity');for(let [value,label] of [['balanced','Balanced'],['focused','Focused'],['intensive','Intensive']]){let o=el('option',label);o.value=value;select.append(o)}select.value=r.level;select.disabled=!!sortJob;select.onchange=()=>changeLevel(d,select.value).catch(e=>alert(e.message));panel.append(select,btn('Read Study',()=>read(d,true)));
  let remaining=pendingCandidates(d,r).length;let b=btn(remaining?(Object.keys(r.ai||{}).length?'Resume AI · paid':'AI Sort · paid'):(Object.keys(r.ai||{}).length?'AI Sort complete':'No AI candidates'),()=>runSmartSort(d));b.disabled=!!sortJob||!remaining||!user;panel.append(b);return info;
 }
-function readerCues(d){let all=parse(d.text).map((c,i)=>({...c,i})).filter(c=>!isKnownLine(c.text));let r=readerStudy&&studyFor(d);if(r)all=all.filter(c=>studyVisible(c,d,r,r.level,showFamiliar));if(r)all.sort((a,b)=>{const time=c=>{let m=c.time.match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/);return m?((Number(m[1]||0)*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4].padEnd(3,'0').slice(0,3)):Infinity};return time(a)-time(b)||a.i-b.i});return all}
+function readerCues(d){return parse(d.text||'').map((c,i)=>({...c,i}))}
 
-$('originalMode').onclick=()=>{readerStudy=false;renderReader();window.scrollTo(0,0)};$('studyMode').onclick=()=>{readerStudy=true;renderReader();window.scrollTo(0,0)};
-let memories=[],ledger=[],allOwnerRecords=[],showFamiliar=false;
+let memories=[],ledger=[],allOwnerRecords=[];
 function visibleReaderCues(){const q=displayLine($('cueFilter').value).toLowerCase();return active&&!active.pdf?readerCues(active).filter(c=>displayLine(c.text).toLowerCase().includes(q)):[]}
-function updateReaderCount(visible){$('readerCount').textContent=(readerStudy?'Study · '+(studyFor(active)?.level||'focused'):'Original')+' · '+visible.length+' / '+parse(active.text).length+' lines'}
-function emptyReader(){const p=el('p','No matching lines. Known lines stay hidden in all reading modes.');p.dataset.emptyReader='true';return p}
+function updateReaderCount(visible){const explained=visible.filter(c=>explanationFor(active,c)).length;$('readerCount').textContent=visible.length+' / '+parse(active.text).length+' lines · '+explained+' AI explained'}
+function emptyReader(){const p=el('p','No matching lines.');p.dataset.emptyReader='true';return p}
 function refreshReaderVisibility(){
  if(!active)return;
  const latest=docs.find(d=>d.id===active.id);
@@ -194,7 +288,13 @@ function refreshReaderVisibility(){
  const remaining=old.filter(row=>wantedSet.has(row.dataset.cueIndex)).map(row=>row.dataset.cueIndex);
  if(remaining.length===wanted.length&&remaining.every((id,i)=>id===wanted[i])){
   // Removing only the excluded rows keeps other open panels and explanations intact.
-  for(const row of old)if(!wantedSet.has(row.dataset.cueIndex)){if(row.classList.contains('selected'))speechSynthesis.cancel();row.remove()}
+  const byIndex=new Map(visible.map(c=>[String(c.i),c]));
+  for(const row of old){
+   if(!wantedSet.has(row.dataset.cueIndex)){if(row.classList.contains('selected'))speechSynthesis.cancel();row.remove();continue}
+   const c=byIndex.get(row.dataset.cueIndex);markExplained(row.querySelector('.cueSelect'),active,c);
+   const entry=explanationFor(active,c),result=row.querySelector('.aiAnswer');
+   if(entry&&row.classList.contains('selected')&&result&&!result.textContent)result.textContent=entry.answer+'\n\nSaved in Learning Studio · No new API request';
+  }
   if(!wanted.length&&!root.querySelector('[data-empty-reader]'))root.append(emptyReader());
   if(wanted.length)root.querySelector('[data-empty-reader]')?.remove();
   updateReaderCount(visible);
@@ -274,30 +374,117 @@ async function storeMemory(item,state,doc,c){
  await save({id,kind:'memory',type:item.type,term:item.term,sense:item.sense||'',meaning:item.meaning||old?.meaning||'',state,reviews:old?.reviews||0,examples});await sync()
 }
 function setMemoryState(m,state){if(m.type==='line'&&isKnownLine(m.term))return;if(state==='known'&&m.type==='line')return storeMemory(m,'known');return save({...m,state}).then(sync)}
-function addManual(doc,c,explanation,notice){
- if(isKnownLine(c.text))return;
- const suggested=studyFor(doc)?.targets?.[c.i]||[];
- const selection=window.getSelection()?.toString().trim()||'';
- const initial=lineKey(selection)&&lineKey(c.text).includes(lineKey(selection))?selection:(suggested[0]?.term||'');
- let term=prompt('English word or expression (base form)',initial);if(!term?.trim())return;
- term=term.trim().slice(0,120);
- const match=suggested.find(t=>cleanTerm(t.term)===cleanTerm(term));
- let type=confirm('Is this a single vocabulary word? OK = Vocabulary; Cancel = Expression.')?'word':'expression';
- let sense=prompt('Short English meaning / sense (e.g. contact someone).',match?.sense||'');if(sense===null)return;
- // Use a relevant cached AI line as an editable hint when no structured target exists.
- const note=match?.meaning||String(explanation||'').split(/\n/).find(line=>lineKey(line).includes(lineKey(term)))||'';
- let meaning=prompt('Korean meaning / note for this word or expression',note.slice(0,3000));if(meaning===null)return;
- return storeMemory({type,term,sense:sense.trim().slice(0,100),meaning:meaning.slice(0,3000)},'learning',doc,c).then(()=>notice.textContent='Saved to Learning Studio ✓')
+// Legacy caches stored only a hash. Restore source metadata using the exact
+// original bytes, including line breaks and SRT timestamps. Never call AI
+// during this recovery. Deleted docs are included because their original
+// payload is retained by this app's soft-delete mechanism.
+let explainedEntries=[],explanationByCue=new Map(),coveredMemoryIds=new Set();
+let recoveryOwner=null,recoverySignature='',recoverySources=new Map();
+function validCue(x){return !!x&&typeof x.sourceId==='string'&&typeof x.text==='string'&&!!x.text.trim()&&typeof x.time==='string'}
+function cueFromRecord(r){
+ if(validCue(r.cue))return r.cue;
+ if(validCue(r))return {sourceId:r.sourceId,sourceName:r.sourceName,collection:r.collection,season:r.season,episode:r.episode,time:r.time,text:r.text};
+ return null;
 }
-function appendLearningTools(tools, panel, doc,c,notice,getExplanation){
- const items=studyFor(doc)?.targets?.[c.i]||[];
- tools.append(btn('Already know line',async()=>{await storeMemory({type:'line',term:c.text,sense:'exact line',meaning:''},'known',doc,c);notice.textContent='Known line recorded ✓'}),btn('Add word / expression',()=>addManual(doc,c,getExplanation(),notice)),btn('Hard to hear',async()=>{await storeMemory({type:'listening',term:c.text,sense:'listening',meaning:getExplanation()},'listening',doc,c);notice.textContent='Saved for listening practice ✓'}));
- if(!items.length)return;
- const list=el('div','');list.className='targets';
- for(const item of items){let row=el('div','');row.className='target';let status=el('small','');function update(){let m=remembered(item);status.textContent=m?(' · '+m.state):''}update();
- let label=el('strong',item.term);row.append(label,el('small',' · '+(item.type==='word'?'Vocabulary':'Expression')+' · '+item.sense),el('p',item.meaning),status);
- let actions=el('div','');actions.className='tools';actions.append(btn('Already know',async()=>{await storeMemory(item,'known',doc,c);update();notice.textContent='Known item recorded ✓'}),btn('Save & Learn',async()=>{await storeMemory(item,'learning',doc,c);update();notice.textContent='Saved to Learning Studio ✓'}));row.append(actions);list.append(row)}
- panel.append(list)
+function isAIRecord(r){return r.kind==='ai'&&!r.deleted&&typeof r.answer==='string'&&!!r.answer.trim()}
+async function hydrateExplanationSources(owner,snapshot){
+ if(recoveryOwner!==owner){recoveryOwner=owner;recoverySignature='';recoverySources=new Map()}
+ const legacy=snapshot.filter(r=>isAIRecord(r)&&!cueFromRecord(r));
+ if(!legacy.length)return snapshot;
+ const pending=new Set(legacy.filter(r=>!recoverySources.has(r.id)).map(r=>r.id));
+ const candidates=snapshot.filter(r=>r.kind==='doc'&&typeof r.text==='string'&&r.text.trim()&&!r.pdf);
+ const oldExamples=snapshot.filter(r=>r.kind==='memory'&&Array.isArray(r.examples));
+ const docSig=candidates.map(r=>[r.id,r.text.length,r.updated]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+ const exampleSig=oldExamples.map(r=>[r.id,r.examples.filter(validCue).map(e=>exactCueKey(e.sourceId,e.time,e.text))]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+ const makeSignature=()=>JSON.stringify([owner,[...pending].sort(),docSig,exampleSig]);
+ const signature=makeSignature();
+ const discovered=new Map();
+ if(pending.size&&signature!==recoverySignature){
+  msg('Recovering saved AI explanations · no new API requests…');
+  // Give priority to the actual source episodes recorded in AI usage entries.
+  const preferred=new Set(snapshot.filter(r=>r.kind==='usage'&&r.action==='AI Explain').map(r=>r.sourceId));
+  candidates.sort((a,b)=>Number(preferred.has(b.id))-Number(preferred.has(a.id)));
+  async function matchBatch(batch){
+   const matches=await Promise.all(batch.map(async cue=>[await aiCacheId(owner,cue.sourceId,cue.time,cue.text),cue]));
+   for(const [id,cue] of matches)if(pending.delete(id))discovered.set(id,cue);
+  }
+  try{
+   for(const doc of candidates){
+    if(!pending.size)break;
+    const cues=parse(doc.text);
+    for(let i=0;i<cues.length&&pending.size;i+=96)await matchBatch(cues.slice(i,i+96).map(c=>sourceExample(doc,c)));
+   }
+   // An old source may no longer be present as a doc, but its exact example
+   // may survive in a saved memory. Verify its hash before association.
+   if(pending.size){
+    const examples=oldExamples.flatMap(r=>r.examples).filter(validCue);
+    for(let i=0;i<examples.length&&pending.size;i+=96)await matchBatch(examples.slice(i,i+96));
+   }
+  }catch(e){console.warn('Historical AI explanation mapping:',e.message)}
+  if(owner!==currentOwner()||recoveryOwner!==owner)return snapshot;
+  for(const [id,cue] of discovered)recoverySources.set(id,cue);
+  recoverySignature=makeSignature();
+ }
+ const mapped=legacy.filter(r=>recoverySources.has(r.id));
+ if(!mapped.length||owner!==currentOwner())return snapshot;
+ // Persist the restored source metadata once, without modifying explanation
+ // text, reviews, or original request/usage records.
+ const changes=new Map();let newlyPersisted=false;
+ try{
+  await tx('readwrite',st=>{
+   let last;
+   for(const record of mapped){
+    const req=st.get(record.id);last=req;
+    req.onsuccess=()=>{
+     const old=req.result;
+     if(!old||old.owner!==owner||!isAIRecord(old))return;
+     if(cueFromRecord(old)){changes.set(old.id,old);return}
+     const cue=recoverySources.get(old.id);if(!cue)return;
+     const next={...old,cue,explainedAt:old.explainedAt||old.updated,updated:new Date().toISOString(),dirty:true};
+     changes.set(old.id,next);st.put(next);newlyPersisted=true;
+    };
+   }
+   return last;
+  });
+  if(user?.id===owner&&busy&&newlyPersisted)syncAgain=true;
+ }catch(e){console.warn('Historical AI source metadata could not be saved:',e.message)}
+ // Even if a local metadata write failed, a correctly matched explanation
+ // can still be read and highlighted during the current session.
+ return snapshot.map(r=>changes.get(r.id)||(recoverySources.has(r.id)&&isAIRecord(r)&&!cueFromRecord(r)?{...r,cue:recoverySources.get(r.id)}:r));
+}
+function indexExplanations(all){
+ explainedEntries=[];explanationByCue=new Map();coveredMemoryIds=new Set();
+ const identityMap=new Map();
+ // Each genuine cached AI answer is its own review item, even when the same
+ // words appear in a different episode or scene.
+ for(const record of all.filter(isAIRecord)){
+  const cue=cueFromRecord(record);
+  const entry={key:'ai:'+record.id,record,cue,answer:record.answer,term:cue?.text||'',date:record.explainedAt||record.updated||''};
+  explainedEntries.push(entry);
+  if(cue){
+   explanationByCue.set(exactCueKey(cue.sourceId,cue.time,cue.text),entry);
+   const key=JSON.stringify([lineKey(cue.text),record.answer.trim()]);
+   if(!identityMap.has(key))identityMap.set(key,entry);
+  }
+ }
+ // In older versions saving a full line required AI Explain. Keep such
+ // answers if their original AI cache is absent, and suppress duplicate
+ // presentation when that same full answer already exists in the cache.
+ for(const m of all.filter(r=>r.kind==='memory'&&r.type==='line'&&typeof r.meaning==='string'&&r.meaning.trim())){
+  const matched=identityMap.get(JSON.stringify([lineKey(m.term),m.meaning.trim()]));
+  const examples=(m.examples||[]).filter(validCue);
+  if(matched){
+   matched.inheritedReviews=Math.max(matched.inheritedReviews||0,m.reviews||0);
+   coveredMemoryIds.add(m.id);
+   for(const ex of examples){const key=exactCueKey(ex.sourceId,ex.time,ex.text);if(!explanationByCue.has(key))explanationByCue.set(key,matched)}
+   continue;
+  }
+  const cue=examples[0]||null;
+  const entry={key:'saved-line:'+m.id,record:m,cue,answer:m.meaning,term:String(m.term||cue?.text||''),date:m.explainedAt||m.updated||''};
+  explainedEntries.push(entry);coveredMemoryIds.add(m.id);
+  for(const ex of examples){const key=exactCueKey(ex.sourceId,ex.time,ex.text);if(!explanationByCue.has(key))explanationByCue.set(key,entry)}
+ }
+ explainedEntries.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.key.localeCompare(b.key));
 }
 function studioRow(key,term,buildDetails){
  const box=el('article','');box.className='cue studioRow';
@@ -343,16 +530,33 @@ function legacyDetails(d,panel){
  a.append(btn('Reveal',()=>{studioRevealed=answer.hidden;answer.hidden=!studioRevealed}),btn('Review +1',async()=>{await save({...d,reviews:(d.reviews||0)+1});await sync()}),btn('Remove',()=>remove(d)));
  panel.append(el('small',[d.collection,d.season?'Season '+d.season:'',d.episode?'Episode '+d.episode:'',d.time].filter(Boolean).join(' · ')),el('p','Reviews: '+(d.reviews||0)),answer,a);
 }
+function explanationDetails(entry,panel){
+ const record=entry.record,cue=entry.cue;
+ const answer=el('p',entry.answer);answer.style.whiteSpace='pre-wrap';answer.hidden=!studioRevealed;
+ const actions=el('div','');actions.className='tools';
+ actions.append(btn('Reveal',()=>{studioRevealed=answer.hidden;answer.hidden=!studioRevealed}));
+ if(entry.term)actions.append(btn('Listen',()=>{let u=new SpeechSynthesisUtterance(displayLine(entry.term));u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}));
+ actions.append(btn('Review +1',async()=>{
+  const current=await tx('readonly',st=>st.get(record.id));
+  if(!current||current.deleted||current.owner!==currentOwner())return;
+  await save({...current,reviews:Math.max(current.reviews||0,entry.inheritedReviews||0)+1,explainedAt:current.explainedAt||entry.date});await sync();
+ }));
+ const source=cue?[cue.collection,cue.sourceName,cue.season?'Season '+cue.season:'',cue.episode?'Episode '+cue.episode:''].filter(Boolean).join(' · '):'Original source unavailable';
+ panel.append(el('small',source),el('p','AI explanation · '+Math.max(record.reviews||0,entry.inheritedReviews||0)+' reviews'),answer,actions);
+}
 function renderMemory(){
  const root=$('memoryCards'),oldRoot=$('cards');root.replaceChildren();oldRoot.replaceChildren();
- let filter=$('memoryFilter').value,q=$('memoryQuery').value.toLowerCase();
- const available=memories.filter(visibleMemory);
- const rows=available.filter(m=>(filter==='known'?m.state==='known'&&['word','expression'].includes(m.type):m.state!=='known'&&(filter==='all'||filter==='learning'&&m.state==='learning'||filter==='word'&&m.type==='word'||filter==='expression'&&m.type==='expression'||filter==='listening'&&m.type==='listening'))&&(m.term+' '+m.sense+' '+m.meaning).toLowerCase().includes(q));
- const previous=cards.filter(visibleLegacyCard);
- if(studioSelected&&!rows.some(m=>'memory:'+m.id===studioSelected)&&!previous.some(d=>'legacy:'+d.id===studioSelected)){studioSelected=null;studioRevealed=false}
- $('memoryCount').textContent=available.filter(m=>m.type==='expression'&&m.state!=='known').length+' expressions · '+available.filter(m=>m.type==='word'&&m.state!=='known').length+' words · '+memories.filter(m=>m.state==='known').length+' known items';
+ const filter=$('memoryFilter').value||'ai',q=displayLine($('memoryQuery').value).toLowerCase(),showAI=['ai','all','learning'].includes(filter),showOld=filter!=='ai';
+ $('legacySection').hidden=!showOld;
+ const available=memories.filter(m=>visibleMemory(m)&&!coveredMemoryIds.has(m.id));
+ const rows=showOld?available.filter(m=>(filter==='known'?m.state==='known'&&['word','expression'].includes(m.type):m.state!=='known'&&(filter==='all'||filter==='learning'&&m.state==='learning'||filter==='word'&&m.type==='word'||filter==='expression'&&m.type==='expression'||filter==='listening'&&m.type==='listening'))&&displayLine(m.term+' '+m.sense+' '+m.meaning).toLowerCase().includes(q)):[];
+ const ai=showAI?explainedEntries.filter(e=>displayLine([e.term,e.answer,e.cue?.sourceName,e.cue?.collection].filter(Boolean).join(' ')).toLowerCase().includes(q)):[];
+ const previous=showOld?cards.filter(visibleLegacyCard):[];
+ if(studioSelected&&!ai.some(e=>e.key===studioSelected)&&!rows.some(m=>'memory:'+m.id===studioSelected)&&!previous.some(d=>'legacy:'+d.id===studioSelected)){studioSelected=null;studioRevealed=false}
+ $('memoryCount').textContent=explainedEntries.length+' AI-explained lines · '+available.filter(m=>m.type==='word'&&m.state!=='known').length+' words · '+available.filter(m=>m.type==='expression'&&m.state!=='known').length+' expressions';
+ for(const e of ai)root.append(studioRow(e.key,e.term||'AI explanation (original line unavailable)',panel=>explanationDetails(e,panel)));
  for(const m of rows)root.append(studioRow('memory:'+m.id,m.term,panel=>memoryDetails(m,panel)));
- if(!rows.length)root.append(el('p','No matching learning items yet.'));
+ if(!ai.length&&!rows.length)root.append(el('p',filter==='ai'?'No matching AI explanations yet. Use AI Explain while reading.':'No matching learning items yet.'));
  for(const d of previous)oldRoot.append(studioRow('legacy:'+d.id,d.phrase,panel=>legacyDetails(d,panel)));
 }
 function showCosts(){
@@ -372,7 +576,7 @@ async function saveWithUsage(x,usage,action,sourceId){
  await tx('readwrite',s=>{s.put(x);return s.put(record)});await refresh()
 }
 $('memoryFilter').onchange=renderMemory;$('memoryQuery').oninput=renderMemory;
-$('showFamiliar').onchange=()=>{showFamiliar=$('showFamiliar').checked;renderReader()};
+
 
 ;(async()=>{try{db=await openDB();await refresh();if(client)await session();else msg('Local mode · Supabase library unavailable')}catch(e){msg(e.message)}})();
 </script></html>
