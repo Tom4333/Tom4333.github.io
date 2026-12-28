@@ -61,15 +61,55 @@
 #dsearch{display:flex;gap:6px}#dsearch input{flex:1;min-width:0}#dseeds button{font-size:13px}
 #dstatus,#dcopyStatus{display:block;font-size:12px;color:#61716b;min-height:1em}#dstatus:empty,#dcopyStatus:empty{display:none}
 @media(max-width:550px){.nomad-head,.nomad-row{padding:10px;gap:8px}.nomad-row{font-size:14px;min-height:50px}.explore-grid{grid-template-columns:1fr}#explorer{padding:12px;scroll-margin-top:64px}#dartist{font-size:26px}.explorer-top h2{font-size:21px}.nomad-tools input{flex:1 1 140px}}
+
+/* Data-first artist discovery */
+#explorer .profile-block{margin:14px 0;padding:14px;background:#f8f9f4;border:1px solid #dce1d7;border-radius:12px}
+#explorer .profile-block h3{font:650 16px/1.3 system-ui;margin:0 0 9px}
+#explorer .profile-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin:0}
+#explorer .profile-item{padding:7px 0;border-bottom:1px solid #e4e7dd;min-width:0}
+#explorer .profile-item dt{font-size:11px;color:#61716b;text-transform:uppercase;letter-spacing:.04em}
+#explorer .profile-item dd{margin:2px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#explorer .profile-item.wide{grid-column:1/-1}#explorer .profile-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#explorer .profile-tag{font-size:12px;padding:3px 8px;border-radius:14px;background:#e6ece3;color:#294d42}
+#explorer .profile-label{display:block;color:#61716b;font-size:12px;margin-top:9px}
+#explorer .community-rating{color:#2e7452}#explorer .bio-text{font-size:14px;line-height:1.65;margin:3px 0 9px;white-space:pre-line;overflow-wrap:anywhere}
+#explorer .source-note{color:#61716b;font-size:11px;line-height:1.5;margin-top:6px}#explorer .source-note a{color:#405b50;text-decoration:underline}
+#explorer .data-note{color:#61716b;font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+#explorer .album-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#explorer .album-head h3{margin:0}#explorer .album-list{display:grid;gap:6px;margin-top:8px}
+#explorer .album-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:11px;align-items:center;text-align:left;width:100%;min-height:76px;background:#fffefa;border:1px solid #dce1d7;border-radius:9px;padding:8px;cursor:pointer}
+#explorer .album-card:hover,#explorer .album-card[aria-pressed=true]{background:#e8ece5;border-color:#9faf9f}
+#explorer .album-art{width:58px;height:58px;border-radius:6px;overflow:hidden;background:#e5e8df;display:grid;place-items:center;color:#62736b;font-size:19px;position:relative}
+#explorer .album-art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#explorer .album-info{min-width:0;display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#explorer .album-info small{font-weight:400;color:#61716b;font-size:12px;margin-top:2px}
+#explorer .album-chevron{color:#61716b;font-size:17px}
+#explorer .profile-actions{margin:6px 0 11px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#explorer .profile-actions button{font-size:12px}
+#explorer .album-track-wrap{padding-top:8px;border-top:1px solid #dce1d7;margin-top:12px}
+#explorer .album-track-wrap select{width:100%;margin:7px 0}
+#explorer .track-credits{padding:8px 0;color:#61716b;font-size:12px;line-height:1.6;white-space:pre-line}
+#explorer .track-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e2e6de;font-size:13px}
+#explorer .track-row .track-title{flex:1;min-width:0;overflow-wrap:anywhere}
+#explorer .track-row button{font-size:12px;white-space:nowrap;padding:7px}
+#explorer .track-row small{color:#61716b}
+#explorer .similar-list .item button{background:#fffefa}
+#explorer .album-track-wrap h4{font-size:15px;margin:5px 0}
+@media(max-width:550px){#explorer .profile-block{padding:11px}#explorer .profile-summary{gap:0 9px}#explorer .profile-item dd{font-size:13px}#explorer .album-card{grid-template-columns:50px minmax(0,1fr) auto;gap:8px;min-height:66px}#explorer .album-art{width:50px;height:50px}}
 </style><main><section><h2>My Playlist</h2><div class="nomad-tools"><input id="playlistQuery" placeholder="Find a song or artist" aria-label="Find a playlist song or artist" type="search"/><button id="add">+ Add song</button><button id="discoverArtist">Discover artist</button></div><small id="playlistCount"></small><div class="nomad-table"><div class="nomad-head"><span>Artist</span><span>Song</span></div><div class="grid" id="playlist"></div></div><div class="tools pager"><button id="playlistPrev">← Previous 5</button><span id="playlistPage" role="status"></span><button id="playlistNext">Next 5 →</button></div></section><section hidden id="explorer" aria-labelledby="discoveryTitle">
 <div class="explorer-top"><h2 id="discoveryTitle">Artist Discovery</h2><div class="explorer-nav"><button id="dback" type="button" disabled>← Back</button><button id="closeExplorer" type="button">Close</button></div></div>
 <h3 id="dartist" tabindex="-1"></h3><p id="dtrack"></p><small id="dstatus" role="status"></small>
-<div id="dcontext" hidden><div class="explore-grid" id="dlinks"></div><div id="dactions"></div><small id="dcopyStatus" role="status"></small></div>
+<div id="dcontext" hidden><div id="dactions"></div><small id="dcopyStatus" role="status"></small></div>
 <div id="dmatches" role="region" aria-label="Artist matches"></div>
-<div id="dresults" hidden><h3 class="explorer-section">Similar Artists</h3><div id="dsimilar" class="similar-list" aria-live="polite"></div><a id="dsimilarSource" target="_blank" rel="noopener noreferrer">More similar artists on Last.fm ↗</a>
-<details id="dalbumDetails"><summary>Albums &amp; tracks</summary><div id="dalbums"></div><h3 class="explorer-section" id="dtrackheading">Album tracks</h3><div id="dtracks"></div></details></div>
+<div id="dresults" hidden>
+<section class="profile-block" aria-labelledby="dprofileHeading"><h3 id="dprofileHeading">Artist Profile</h3><div id="dprofile" aria-live="polite"></div><div class="source-note">MusicBrainz community data</div></section>
+<section id="dbioSection" class="profile-block" aria-labelledby="dbioHeading"><h3 id="dbioHeading">About the Artist</h3><div class="bio-text" id="dbio" aria-live="polite"></div><div class="source-note" id="dbioSource"></div></section>
+<section class="profile-block" aria-labelledby="dsimilarHeading"><h3 id="dsimilarHeading">Similar Artists</h3><div id="dsimilar" class="similar-list" aria-live="polite"></div><div class="source-note">ListenBrainz listening-based recommendations</div></section>
+<section class="profile-block" aria-labelledby="dalbumHeading"><div class="album-head"><h3 id="dalbumHeading">Albums</h3><small id="dalbumCount"></small></div><div class="album-list" id="dalbums" aria-live="polite"></div><div id="dalbumPager" class="tools pager" hidden><button id="dalbumPrev" type="button">← Previous 5</button><span id="dalbumPage" role="status"></span><button id="dalbumNext" type="button">Next 5 →</button></div><div id="dalbumTracks" class="album-track-wrap" hidden><h4 id="dtrackheading">Album tracks</h4><button id="dcloseTracks" type="button">Close tracks</button><div id="dtracks"></div></div><div class="source-note">Discography: MusicBrainz · Artwork: Cover Art Archive</div></section>
+<div class="profile-actions"><button type="button" id="dretry" hidden>Retry information</button></div>
+</div>
 <details id="dsearchDetails"><summary>Explore another artist</summary><div class="tools" id="dseeds"></div><form id="dsearch"><input id="dquery" aria-label="Artist search" placeholder="Artist name" required/><button>Search</button></form></details>
-<details><summary>API diagnostics</summary><pre id="dlog"></pre></details></section><section><h2>Rediscover</h2><button id="shuffle">Shuffle 5 tracks</button><div class="nomad-table"><div class="nomad-head"><span>Artist</span><span>Song</span></div><div class="grid" id="mix"></div></div></section><section><details><summary>My Base Camp · Reference library</summary><div class="tools"><select id="group"><option value="All">Both playlists</option><option>Chic</option><option>Road</option></select><input id="q" placeholder="Song or artist" type="search"/></div><p id="count"></p><div class="nomad-table"><div class="nomad-head"><span>Artist</span><span>Song</span></div><div class="grid" id="list"></div></div><div class="tools pager"><button id="prev">← Previous 10</button><span id="pageInfo" role="status"></span><button id="next">Next 10 →</button></div></details></section><section hidden="" id="archiveSection"><details><summary>Previously discovered artists · Archive</summary><div id="archive"></div></details></section><section><h2>Music Journal</h2><textarea id="notes" rows="5"></textarea><button id="saveNotes">Save notes</button></section><footer><small>Personal collections · Cloud sync · MusicBrainz and ListenBrainz data.</small></footer></main><dialog id="playlistDialog"><form id="playlistForm"><h2>My Playlist</h2><label>Song title<input name="title" required=""/></label><label>Artist<input name="artist" required=""/></label><div class="tools"><button>Save &amp; Sync</button><button id="playlistCancel" type="button">Cancel</button></div></form></dialog><dialog id="pick"><form id="pickForm"><h2>Save to Songbook</h2><p id="pickName"></p><p><a id="pickSearch" rel="noopener noreferrer" target="_blank">Find chords ↗</a></p><label>Preferred chord page URL (optional)<input id="pickURL" placeholder="Paste preferred page, or leave blank for search" type="url"/></label><div class="tools"><button>Save &amp; Sync</button><button id="pickCancel" type="button">Cancel</button></div></form></dialog></template>
+<details><summary>API diagnostics</summary><pre id="dlog"></pre></details></section><section><h2>Rediscover</h2><button id="shuffle">Shuffle 5 tracks</button><div class="nomad-table"><div class="nomad-head"><span>Artist</span><span>Song</span></div><div class="grid" id="mix"></div></div></section><section><details><summary>My Base Camp · Reference library</summary><div class="tools"><select id="group"><option value="All">Both playlists</option><option>Chic</option><option>Road</option></select><input id="q" placeholder="Song or artist" type="search"/></div><p id="count"></p><div class="nomad-table"><div class="nomad-head"><span>Artist</span><span>Song</span></div><div class="grid" id="list"></div></div><div class="tools pager"><button id="prev">← Previous 10</button><span id="pageInfo" role="status"></span><button id="next">Next 10 →</button></div></details></section><section hidden="" id="archiveSection"><details><summary>Previously discovered artists · Archive</summary><div id="archive"></div></details></section><section><h2>Music Journal</h2><textarea id="notes" rows="5"></textarea><button id="saveNotes">Save notes</button></section><footer><small>Personal collections · Cloud sync · Artist and album data: MusicBrainz · Artwork: Cover Art Archive · Related artists: ListenBrainz. Wikipedia introductions are attributed in each profile.</small></footer></main><dialog id="playlistDialog"><form id="playlistForm"><h2>My Playlist</h2><label>Song title<input name="title" required=""/></label><label>Artist<input name="artist" required=""/></label><div class="tools"><button>Save &amp; Sync</button><button id="playlistCancel" type="button">Cancel</button></div></form></dialog><dialog id="pick"><form id="pickForm"><h2>Save to Songbook</h2><p id="pickName"></p><p><a id="pickSearch" rel="noopener noreferrer" target="_blank">Find chords ↗</a></p><label>Preferred chord page URL (optional)<input id="pickURL" placeholder="Paste preferred page, or leave blank for search" type="url"/></label><div class="tools"><button>Save &amp; Sync</button><button id="pickCancel" type="button">Cancel</button></div></form></dialog></template>
 <template id="template-songbook"><style>
 :host{color-scheme:light;--ink:#192c29;--muted:#61716b;--paper:#f7f5ef;--white:#fffefa;--line:#dcded4;--green:#264a42;--gold:#b78a4b;--soft:#e8ece5;--shadow:0 12px 40px rgba(26,45,39,.09)}
 *{box-sizing:border-box}:host{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit;color:inherit}a{color:var(--green);text-underline-offset:3px}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b78a4b;outline-offset:3px}button,input,select,textarea{border:1px solid var(--line);border-radius:11px;background:var(--white);padding:11px 13px}button:hover{border-color:#879a8e;background:#edf1e9}button.primary{background:var(--green);color:#fff;border-color:var(--green);font-weight:650}button.primary:hover{background:#183d34}.quiet{background:transparent}.danger{color:#9d3939}.muted,small{color:var(--muted)}[hidden]{display:none!important}
@@ -241,28 +281,49 @@ function editPlaylist(r){editingId=r?.id||null;let f=$('playlistForm');f.element
 $('playlistCancel').onclick=()=>$('playlistDialog').close();$('playlistForm').onsubmit=e=>{e.preventDefault();try{const wasEdit=!!editingId;savePlaylist(e.target.elements.title.value,e.target.elements.artist.value,editingId);$('playlistDialog').close();if(wasEdit)discovery.close()}catch(err){alert(err.message)}};$('playlistQuery').oninput=()=>{playlistPage=0;renderPlaylist()};$('playlistPrev').onclick=()=>{playlistPage--;renderPlaylist()};$('playlistNext').onclick=()=>{playlistPage++;renderPlaylist()};
 $('shuffle').onclick=refresh;$('q').oninput=()=>{page=0;render()};$('group').onchange=()=>{page=0;render()};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('add').onclick=()=>editPlaylist(null);$('discoverArtist').onclick=()=>discovery.open();$('notes').value=JSON.parse(localStorage.getItem('nomad:notes')||'""');$('saveNotes').onclick=()=>{musicSet('nomad:notes',JSON.stringify($('notes').value));alert('Saved')};window.addEventListener('storage',e=>{if(e.key===sharedKey||e.key===bookKey)refresh()});window.addEventListener('pageshow',refresh);refresh();
  const discovery=(()=>{
- const $=id=>viewRoot.getElementById('d'+id), MB='https://musicbrainz.org/ws/2/', LB='https://api.listenbrainz.org/1/';
- let current=null,history=[],run=0,lastMB=0,albumRun=0;const cache=new Map();
+ const $=id=>viewRoot.getElementById('d'+id);
+ const MB='https://musicbrainz.org/ws/2/', LB='https://api.listenbrainz.org/1/';
  const root=viewRoot.getElementById('explorer');
- function log(s){$('log').textContent+=s+'\n'}
+ let current=null,history=[],run=0,albumRun=0,albumPage=0,albumGroups=[],activeAlbumId=null,lastMB=0,mbGate=Promise.resolve();
+ const cache=new Map(),pending=new Map(),PAGE=5;
+ function log(s){$('log').textContent=($('log').textContent+s+'\n').slice(-18000)}
  function button(label,fn,cls=''){let b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=()=>{try{fn()}catch(e){alert(e.message)}};return b}
- function row(parent,name,detail,label,fn){let d=document.createElement('div');d.className='item';let s=document.createElement('span');s.textContent=name;if(detail){let sm=document.createElement('small');sm.textContent=detail;s.append(sm)}d.append(s,button(label,fn));parent.append(d)}
+ function el(tag,value='',cls=''){let e=document.createElement(tag);if(value!==null&&value!=='')e.textContent=String(value);if(cls)e.className=cls;return e}
+ function row(parent,name,detail,label,fn){let d=el('div','','item'),s=el('span',name);if(detail)s.append(el('small',detail));d.append(s,button(label,fn));parent.append(d)}
  function msg(el,s){el.textContent=s}
- function searchWeb(q){return 'https://www.google.com/search?q='+encodeURIComponent(q)}
- function external(label,url){const a=document.createElement('a');const t=document.createElement('span'),arrow=document.createElement('span');t.textContent=label;arrow.textContent='↗';a.append(t,arrow);try{const u=new URL(url);a.href=['http:','https:'].includes(u.protocol)?u.href:'#'}catch{a.href='#'}a.target='_blank';a.rel='noopener noreferrer';return a}
- function block(label,links){const box=document.createElement('div');box.className='explore-block';const h=document.createElement('h4');h.textContent=label;box.append(h);for(const [title,url] of links)box.append(external(title,url));return box}
  function copy(value,label){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>msg($('copyStatus'),label+' copied.')).catch(()=>prompt('Copy text',value))}else prompt('Copy text',value)}
+ function norm(x){return String(x||'').normalize('NFC').trim().toLowerCase()}
+ function url(base,params){return base+'?'+Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+(k==='inc'?String(v).split('+').map(encodeURIComponent).join('+'):encodeURIComponent(v))).join('&')}
+ function trustedWiki(u){try{const x=new URL(u);if(x.protocol!=='https:'&&x.protocol!=='http:')return null;if(!/^(en|ko)\.wikipedia\.org$/.test(x.hostname)||!x.pathname.startsWith('/wiki/'))return null;return {lang:x.hostname.split('.')[0],title:decodeURIComponent(x.pathname.slice(6)).replace(/_/g,' ')}}catch{return null}}
+ function note(text){return el('div',text,'data-note')}
+ function source(parent,text,href){const a=el('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);return a}
+ async function waitMB(){const job=mbGate.then(async()=>{await new Promise(r=>setTimeout(r,Math.max(1150-(Date.now()-lastMB),0)));lastMB=Date.now()});mbGate=job.catch(()=>{});await job}
+ async function get(u){
+  if(cache.has(u))return cache.get(u);
+  if(pending.has(u))return pending.get(u);
+  const task=(async()=>{
+   const isMB=u.startsWith(MB);
+   for(let attempt=0;attempt<(isMB?2:1);attempt++){
+    if(isMB)await waitMB();
+    log('GET '+u+' · attempt '+(attempt+1));
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{
+     const response=await fetch(u,{signal:controller.signal,credentials:'omit'});
+     if(isMB&&[429,503].includes(response.status)&&attempt===0){const time=Number(response.headers.get('Retry-After'));await new Promise(r=>setTimeout(r,Math.min(15000,Math.max(3000,Number.isFinite(time)?time*1000:0))));continue}
+     if(!response.ok)throw Error('HTTP '+response.status);
+     const j=await response.json();if(j?.error)throw Error(j.error.info||j.error.message||String(j.error));
+     cache.set(u,j);if(cache.size>200)cache.delete(cache.keys().next().value);return j;
+    }catch(e){log('ERROR '+e.message);throw e}finally{clearTimeout(timer)}
+   }
+   throw Error('Service temporarily unavailable');
+  })();
+  pending.set(u,task);try{return await task}finally{pending.delete(u)}
+ }
+ function showRetry(){ $('retry').hidden=false }
  function close(){++run;++albumRun;root.hidden=true;current=null;history=[];markRow(null)}
  function context(a){
-  const r=a.track, name=a.name, t=r?.t, credit=r?.a||name, q=[credit,t].filter(Boolean).join(' '), last='https://www.last.fm/music/'+encodeURIComponent(name);
-  $('context').hidden=false;$('results').hidden=false;msg($('artist'),name);msg($('track'),t||'');msg($('copyStatus'),'');
-  $('similarSource').href=last+'/+similar';
-  const about=[['Biography · Wikipedia','https://en.wikipedia.org/wiki/Special:Search?search='+encodeURIComponent(name)],['Artist & album reviews · AllMusic',searchWeb('site:allmusic.com '+name+' artist albums review')],['Artist ratings · Rate Your Music',searchWeb('site:rateyourmusic.com/artist/ '+name)],['Music reviews · Pitchfork',searchWeb('site:pitchfork.com '+name+' review')],['Artist profile · Last.fm',last]];
-  const listen=[['Apple Music','https://music.apple.com/kr/search?term='+encodeURIComponent(q)],['YouTube · official music','https://www.youtube.com/results?search_query='+encodeURIComponent(q+' official')]];
-  if(t){listen.push(['Song review',searchWeb(q+' song review')],['Song story · Songfacts',searchWeb('site:songfacts.com '+q)]);}
-  else listen.push(['Album reviews',searchWeb(name+' album reviews')]);
-  const chordLinks=t?[...(chordPage(t,credit)!==chord(t,credit)?[['Saved chord page · Songbook',chordPage(t,credit)]]:[]),['Ultimate Guitar',chord(t,credit)],['Chordify',searchWeb('site:chordify.net '+q)],['E-Chords',searchWeb('site:e-chords.com '+q)],['Songsterr',searchWeb('site:songsterr.com '+q)]]:[['Ultimate Guitar · artist',chord('',name)]];
-  $('links').replaceChildren(block('About the artist',about),block(t?'Listen & read about this song':'Listen & explore',listen),block('Find chords',chordLinks));
+  const r=a.track,name=a.name,t=r?.t,credit=r?.a||name,q=[credit,t].filter(Boolean).join(' ');
+  $('context').hidden=false;$('results').hidden=false;msg($('artist'),name);msg($('track'),[t,r?.album,r?.year].filter(Boolean).join(' · '));msg($('copyStatus'),'');
   const actions=$('actions');actions.replaceChildren(button('Copy artist',()=>copy(name,'Artist')));
   if(t){
    actions.append(button('Copy song',()=>copy(t,'Song title')),button('Copy artist + song',()=>copy(q,'Artist and song')),button('+ Songbook',()=>addSong(t,credit),'collect'));
@@ -273,48 +334,163 @@ $('shuffle').onclick=refresh;$('q').oninput=()=>{page=0;render()};$('group').onc
    },'quiet'),button('Remove',()=>{if(!confirm('Remove from '+r.g+' only?'))return;changeShared(d=>{if(r.g==='My Playlist'){delete d.playlist[r.id]}else d.nomad[r.g+identity(t,credit)]={title:t,artist:credit,group:r.g,removed:true}});close();refresh()},'quiet'));
   }
  }
- async function get(url){
-  if(cache.has(url))return cache.get(url);let isMB=url.startsWith(MB);
-  for(let attempt=0;attempt<(isMB?3:1);attempt++){
-   if(isMB){await new Promise(r=>setTimeout(r,Math.max(0,1200-(Date.now()-lastMB))));lastMB=Date.now()}
-   log('GET '+url+' · attempt '+(attempt+1));
-   try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);let response;try{response=await fetch(url,{signal:controller.signal});if(isMB&&[429,503].includes(response.status)&&attempt<2){const wait=Math.max(3000*(attempt+1),Number(response.headers.get('Retry-After'))*1000||0);log('Retry in '+wait+' ms');await new Promise(r=>setTimeout(r,wait));continue}if(!response.ok)throw Error('HTTP '+response.status);const j=await response.json();cache.set(url,j);return j}finally{clearTimeout(timer)}}catch(e){log('ERROR '+e.message);throw e}
-  }
+ function clearAlbumTracks(){++albumRun;activeAlbumId=null;$('albumTracks').hidden=true;msg($('tracks'),'');msg($('trackheading'),'Album tracks')}
+ function clearResults(){
+  clearAlbumTracks();albumGroups=[];albumPage=0;$('albumPager').hidden=true;msg($('albumCount'),'');
+  msg($('matches'),'');msg($('profile'),'Loading artist metadata…');msg($('bio'),'Looking for an encyclopedia entry…');$('bioSection').hidden=false;msg($('bioSource'),'');
+  msg($('similar'),'Finding related artists…');msg($('albums'),'Loading discography…');$('retry').hidden=true
  }
- function clearResults(){++albumRun;msg($('matches'),'');msg($('similar'),'Finding related artists…');msg($('albums'),'Open to browse albums.');msg($('tracks'),'Choose an album.');msg($('trackheading'),'Album tracks');$('albumDetails').open=false}
  function go(a,push=true){
-  if(push&&current)history.push(current);current=a;const token=++run;clearResults();context(a);$('back').disabled=!history.length;markRow(a.track?rowKey(a.track):null);msg($('status'),a.id?'Loading similar artists…':'Finding the artist on MusicBrainz…');
-  if(a.id)loadSimilar(a,token);else lookup(a,token);
+  if(push&&current)history.push(current);current=a;const token=++run;clearResults();context(a);$('back').disabled=!history.length;markRow(a.track?rowKey(a.track):null);
+  msg($('status'),a.id?'Loading artist information…':'Finding the artist on MusicBrainz…');
+  root.scrollIntoView({behavior:'smooth',block:'start'});if(a.id)loadArtist(a,token);else lookup(a,token)
+ }
+ function notFound(reason){
+  msg($('status'),reason);msg($('profile'),'No artist profile loaded.');msg($('bio'),'No artist identified.');msg($('similar'),'No artist selected.');msg($('albums'),'No artist selected.');showRetry()
  }
  async function lookup(a,token){
   try{
-   let j=await get(MB+'artist?query='+encodeURIComponent('artist:"'+a.name.replace(/["\\]/g,'')+'"')+'&fmt=json&limit=5');if(token!==run)return;
-   const candidates=j.artists||[],norm=x=>String(x||'').normalize('NFC').trim().toLowerCase(),exact=candidates.filter(x=>norm(x.name)===norm(a.name));
-   if(exact.length===1){current={...a,id:exact[0].id,name:exact[0].name};context(current);loadSimilar(current,token);if($('albumDetails').open&&loadedAlbumsFor!==run){loadedAlbumsFor=run;loadAlbums(current,run)}return}
-   if(!candidates.length){msg($('status'),'No MusicBrainz artist found. The links above still work.');msg($('similar'),'Try Last.fm below.');msg($('albums'),'No artist selected.');return}
-   msg($('status'),'Choose the correct artist.');msg($('similar'),'Choose an artist match first.');msg($('albums'),'Choose an artist match first.');
-   for(const x of candidates)row($('matches'),x.name,[x.disambiguation,x.country,x.type,x['life-span']?.begin].filter(Boolean).join(' · '),'Select',()=>go({...a,id:x.id,name:x.name},false));
-  }catch(e){if(token===run){msg($('status'),'MusicBrainz unavailable. Search links are ready.');msg($('similar'),'Live results unavailable. Try Last.fm below.');msg($('albums'),'Artist lookup unavailable.');}}
+   const j=await get(url(MB+'artist',{query:'artist:"'+a.name.replace(/["\\]/g,'')+'"',fmt:'json',limit:5}));
+   if(token!==run)return;const candidates=(j.artists||[]).filter(x=>x.id&&x.name),exact=candidates.filter(x=>norm(x.name)===norm(a.name));
+   if(exact.length===1){const x=exact[0];current={...a,id:x.id,name:x.name,snapshot:x};context(current);loadArtist(current,token);return}
+   if(!candidates.length){notFound('No matching artist in MusicBrainz.');return}
+   msg($('status'),'Choose the correct artist.');msg($('profile'),'Choose an artist match first.');msg($('bio'),'Choose an artist match first.');msg($('similar'),'Choose an artist match first.');msg($('albums'),'Choose an artist match first.');
+   for(const x of candidates)row($('matches'),x.name,[x.disambiguation,x.area?.name||x.country,x.type,x['life-span']?.begin].filter(Boolean).join(' · '),'Select',()=>go({...a,id:x.id,name:x.name,snapshot:x},false))
+  }catch(e){if(token===run)notFound('MusicBrainz unavailable · '+e.message)}
+ }
+ function ratingText(r){const x=Number(r?.value),votes=Number(r?.['votes-count']);return r?.value!=null&&Number.isFinite(x)&&x>0?'★ '+x.toFixed(2).replace(/0$/,'').replace(/\.0$/,'')+' / 5'+(Number.isFinite(votes)&&votes>0?' · '+votes+(votes===1?' vote':' votes'):''):''}
+ function renderProfile(p){
+  const panel=$('profile');panel.replaceChildren();let fields=el('dl','','profile-summary');
+  function field(label,v,wide=false,cls=''){if(!v)return;let cell=el('div','','profile-item'+(wide?' wide':''));cell.append(el('dt',label),el('dd',v,cls));fields.append(cell)}
+  const aliases=(p.aliases||[]).filter(x=>x?.name&&norm(x.name)!==norm(p.name));const legal=aliases.find(x=>x.type==='Legal name')?.name;
+  const start=p['life-span']?.begin,end=p['life-span']?.end;
+  field('Name',p.name);field('Type',p.type);field('Legal name',legal,true);field(p.type==='Person'?'Born':'Formed',start);field(p.type==='Person'?'Born in':'Formed in',p['begin-area']?.name);
+  field('Area',p.area?.name||p.country);if(end)field(p.type==='Person'?'Died':'Ended',end);
+  field('Rating',ratingText(p.rating),false,'community-rating');field('Description',p.disambiguation,true);
+  const other=[...new Set(aliases.map(x=>x.name).filter(x=>x!==legal))];field('Other names',other.slice(0,10).join(' · '),true);
+  panel.append(fields);
+  function tags(label,values){
+   const names=[...new Set(values.filter(x=>typeof x==='string'&&x.trim()))];if(!names.length)return;
+   panel.append(el('div',label,'profile-label'));const wrap=el('div','','profile-tags');for(const x of names.slice(0,12))wrap.append(el('span',x,'profile-tag'));panel.append(wrap)
+  }
+  const genres=(p.genres||[]).sort((a,b)=>(b.count||0)-(a.count||0)).map(g=>g.name);const genreKeys=new Set(genres.map(norm));
+  tags('Genres',genres);tags('Tags',(p.tags||[]).sort((a,b)=>(b.count||0)-(a.count||0)).map(t=>t.name).filter(t=>!genreKeys.has(norm(t))));
+  if(!fields.children.length&&panel.children.length===1)panel.append(note('No additional metadata recorded.'));
+ }
+ async function loadBiography(p,token){
+  const relations=p.relations||[];let wiki=null;
+  for(const r of relations){const candidate=trustedWiki(r.url?.resource);if(candidate&&(!wiki||candidate.lang==='en'))wiki=candidate;if(wiki?.lang==='en')break}
+  if(!wiki){
+   let qid='';for(const r of relations){try{let u=new URL(r.url?.resource);if(/^(www\.)?wikidata\.org$/.test(u.hostname)){let m=u.pathname.match(/\/(Q\d+)$/);if(m){qid=m[1];break}}}catch{}}
+   if(qid){
+    const data=await get(url('https://www.wikidata.org/w/api.php',{action:'wbgetentities',ids:qid,props:'sitelinks',sitefilter:'enwiki|kowiki',format:'json',origin:'*'}));
+    if(token!==run)return;const sites=data.entities?.[qid]?.sitelinks;
+    if(sites?.enwiki?.title)wiki={lang:'en',title:sites.enwiki.title};else if(sites?.kowiki?.title)wiki={lang:'ko',title:sites.kowiki.title}
+   }
+  }
+  if(token!==run)return;
+  if(!wiki){msg($('bio'),'No linked Wikipedia biography is registered.');return}
+  const endpoint='https://'+wiki.lang+'.wikipedia.org/w/api.php';
+  const j=await get(url(endpoint,{action:'query',prop:'extracts',titles:wiki.title,exintro:1,explaintext:1,exsentences:3,redirects:1,format:'json',formatversion:2,origin:'*'}));
+  if(token!==run)return;
+  const page=j.query?.pages?.find(x=>!x.missing&&x.extract?.trim());if(!page){msg($('bio'),'No introduction is available.');return}
+  msg($('bio'),page.extract.trim());const footer=$('bioSource');footer.replaceChildren();
+  source(footer,(wiki.lang==='ko'?'한국어 ':'')+'Wikipedia · '+page.title,'https://'+wiki.lang+'.wikipedia.org/wiki/'+encodeURIComponent(page.title.replace(/ /g,'_')));footer.append(' · ');source(footer,'CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/');
+ }
+ async function loadProfile(a,token){
+  try{
+   const p=await get(url(MB+'artist/'+encodeURIComponent(a.id),{inc:'aliases+genres+tags+ratings+url-rels',fmt:'json'}));if(token!==run)return;
+   renderProfile(p);
+   try{await loadBiography(p,token)}catch(e){if(token===run){msg($('bio'),'Wikipedia introduction unavailable.');showRetry();log('BIO '+e.message)}}
+  }catch(e){if(token===run){if(a.snapshot){renderProfile(a.snapshot);$('profile').append(note('Full profile unavailable · '+e.message))}else msg($('profile'),'Artist profile unavailable · '+e.message);msg($('bio'),'Biography requires a linked artist profile.');showRetry()}}
  }
  async function loadSimilar(a,token){
-  msg($('status'),'Loading similar artists…');msg($('similar'),'Finding related artists…');
   try{
-   const j=await get(LB+'lb-radio/artist/'+encodeURIComponent(a.id)+'?mode=medium&max_similar_artists=12&max_recordings_per_artist=1&pop_begin=0&pop_end=100');if(token!==run)return;
-   const found=new Map();function walk(x){if(!x||typeof x!=='object')return;if(x.similar_artist_mbid&&x.similar_artist_name&&x.similar_artist_mbid!==a.id)found.set(x.similar_artist_mbid,x.similar_artist_name);Object.values(x).forEach(walk)}walk(j);
+   const j=await get(url(LB+'lb-radio/artist/'+encodeURIComponent(a.id),{mode:'medium',max_similar_artists:12,max_recordings_per_artist:1,pop_begin:0,pop_end:100}));if(token!==run)return;
+   const found=new Map();
+   function walk(x){if(!x||typeof x!=='object')return;if(typeof x.similar_artist_mbid==='string'&&typeof x.similar_artist_name==='string'&&x.similar_artist_mbid!==a.id)found.set(x.similar_artist_mbid,x.similar_artist_name);Object.values(x).forEach(walk)}walk(j);
    $('similar').replaceChildren();const names=new Set();
-   for(const [id,name] of found){const key=name.trim().toLowerCase();if(names.has(key)||key===a.name.trim().toLowerCase())continue;names.add(key);const wrap=document.createElement('div');wrap.className='item';wrap.append(button(name+'  ›',()=>go({id,name})));$('similar').append(wrap);if(names.size===5)break}
-   if(!names.size)msg($('similar'),'No related artists returned. Try Last.fm below.');
-   msg($('status'),names.size?'Similar artists from ListenBrainz.':'Artist identified · no live similar artist results.');
-  }catch(e){if(token===run){msg($('status'),'Artist identified. Similar artist service unavailable.');msg($('similar'),'Try Last.fm below.');}}
+   for(const [id,name] of found){const key=norm(name);if(!key||names.has(key)||key===norm(a.name))continue;names.add(key);const wrap=el('div','','item');wrap.append(button(name+'  ›',()=>go({id,name})));$('similar').append(wrap);if(names.size===5)break}
+   if(!names.size)msg($('similar'),'ListenBrainz has no similar artists for this entry yet.')
+  }catch(e){if(token===run){msg($('similar'),'Similar artists unavailable · '+e.message);showRetry()}}
  }
- let loadedAlbumsFor=0;
- $('albumDetails').ontoggle=()=>{if($('albumDetails').open&&current?.id&&loadedAlbumsFor!==run){loadedAlbumsFor=run;loadAlbums(current,run)}};
+ function isStudio(g){return g['primary-type']==='Album'&&!(g['secondary-types']||[]).some(t=>['Live','Compilation','Interview','Remix','DJ-mix','Mixtape/Street','Spokenword','Audiobook','Demo'].includes(t))}
+ function renderAlbums(a,token){
+  if(token!==run)return;
+  const pages=Math.max(1,Math.ceil(albumGroups.length/PAGE));albumPage=Math.max(0,Math.min(albumPage,pages-1));const first=albumPage*PAGE;
+  $('albums').replaceChildren();
+  if(!albumGroups.length){msg($('albums'),'No studio albums are registered.');$('albumPager').hidden=true;return}
+  msg($('albumCount'),(first+1)+'–'+Math.min(first+PAGE,albumGroups.length)+' of '+albumGroups.length);
+  for(const g of albumGroups.slice(first,first+PAGE)){
+   const b=button('',()=>album(g,a,token),'album-card');b.setAttribute('aria-pressed',String(activeAlbumId===g.id));
+   const art=el('span','♫','album-art');const img=el('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src='https://coverartarchive.org/release-group/'+encodeURIComponent(g.id)+'/front-250';art.append(img);
+   const info=el('span',g.title,'album-info');info.append(el('small',[(g['first-release-date']||'').slice(0,4)||'Date unknown',ratingText(g.rating)].filter(Boolean).join(' · ')));
+   b.append(art,info,el('span','›','album-chevron'));$('albums').append(b)
+  }
+  $('albumPager').hidden=pages<=1;msg($('albumPage'),(albumPage+1)+' / '+pages);$('albumPrev').disabled=albumPage===0;$('albumNext').disabled=albumPage>=pages-1;
+ }
  async function loadAlbums(a,token){
-  msg($('albums'),'Loading albums…');
-  try{let j=await get(MB+'release-group?artist='+encodeURIComponent(a.id)+'&type=album&fmt=json&limit=100');if(token!==run)return;$('albums').replaceChildren();let groups=(j['release-groups']||[]).filter(g=>g['primary-type']==='Album'&&!(g['secondary-types']||[]).some(t=>['Live','Compilation','Interview','Remix','DJ-mix','Mixtape/Street'].includes(t))).sort((x,y)=>(x['first-release-date']||'9999').localeCompare(y['first-release-date']||'9999'));for(let g of groups)row($('albums'),g.title,g['first-release-date']||'','Tracks →',()=>album(g,a,token));if(!groups.length)msg($('albums'),'No studio albums found.');if(j['release-group-count']>100)log('Showing first 100 release groups only.')}catch(e){if(token===run)msg($('albums'),'Unavailable: '+e.message)}
+  try{
+   const data=await get(url(MB+'release-group',{artist:a.id,type:'album',inc:'ratings',fmt:'json',limit:100}));if(token!==run)return;
+   let result=(data['release-groups']||[]).filter(isStudio);
+   // Unusually large discographies: retrieve remaining pages only on demand via diagnostic note; retain the first 100.
+   albumGroups=result.sort((x,y)=>(x['first-release-date']||'9999').localeCompare(y['first-release-date']||'9999')||x.title.localeCompare(y.title));
+   const wanted=a.track?.album||a.track?.t,match=wanted?albumGroups.findIndex(g=>norm(g.title)===norm(wanted)):-1;if(match>=0)albumPage=Math.floor(match/PAGE);
+   renderAlbums(a,token);if(data['release-group-count']>100){$('albums').append(note('Showing albums from the first 100 release groups.'));log('First 100 release groups only.')}
+  }catch(e){if(token===run){msg($('albums'),'Discography unavailable · '+e.message);showRetry()}}
  }
- async function album(g,a,token){let seq=++albumRun;const active=()=>token===run&&seq===albumRun;msg($('trackheading'),g.title+' · Tracks');msg($('tracks'),'Loading releases…');try{let j=await get(MB+'release?release-group='+g.id+'&status=official&fmt=json&limit=50');if(!active())return;let releases=(j.releases||[]).sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999'));$('tracks').replaceChildren();if(!releases.length){msg($('tracks'),'No official releases found.');return}let label=document.createElement('small');label.textContent='Choose an edition (earliest dated first)';$('tracks').append(label);let select=document.createElement('select');for(let r of releases){let o=document.createElement('option');o.value=r.id;o.textContent=[r.title,r.date,r.country,r.disambiguation].filter(Boolean).join(' · ');select.append(o)}$('tracks').append(select);let list=document.createElement('div');$('tracks').append(list);let editionRun=0;async function load(){let n=++editionRun;msg(list,'Loading tracks…');try{let data=await get(MB+'release/'+select.value+'?inc=recordings+artist-credits&fmt=json');if(!active()||n!==editionRun)return;list.replaceChildren();let count=0;for(let m of data.media||[]){for(let t of m.tracks||[]){let title=t.title||t.recording?.title;if(!title)continue;let credit=(t['artist-credit']||t.recording?.['artist-credit']||[]).map(c=>(c.name||c.artist?.name||'')+(c.joinphrase||'')).join('')||a.name;let d=document.createElement('div');d.className='item';let s=document.createElement('span');s.textContent=(m.position||1)+'.'+(t.number||t.position)+' '+title;let sm=document.createElement('small');sm.textContent=credit;s.append(sm);let listen=document.createElement('a');listen.textContent='Listen ↗';listen.href='https://www.youtube.com/results?search_query='+encodeURIComponent(credit+' '+title);listen.target='_blank';listen.rel='noopener noreferrer';d.append(s,listen,button('Pick +',()=>pick(title,credit,{mbid:((t['artist-credit']||t.recording?.['artist-credit']||[]).length===1?(t['artist-credit']||t.recording?.['artist-credit'])[0].artist?.id:null)|| (credit===a.name?a.id:null),album:g.title,year:(g['first-release-date']||'').slice(0,4),cover:'https://coverartarchive.org/release-group/'+g.id+'/front-250'})));list.append(d);count++}}if(!count)msg(list,'No tracks found.')}catch(e){if(active()&&n===editionRun)msg(list,'Unavailable: '+e.message)}}select.onchange=load;await load()}catch(e){if(active())msg($('tracks'),'Unavailable: '+e.message)}}
-function pick(t,a,meta){if(!confirm('Collect '+t+' — '+a+'?'))return;try{savePlaylist(t,a,null,meta);msg($('status'),'Collected · check Cloud Sync status')}catch(e){alert(e.message)}}
+ async function loadArtist(a,token){
+  if(token!==run)return;if(a.snapshot)renderProfile(a.snapshot);
+  await Promise.allSettled([loadProfile(a,token),loadSimilar(a,token),loadAlbums(a,token)]);
+  if(token===run)msg($('status'),$('retry').hidden?'Artist information loaded.':'Some information could not be loaded. You can retry.')
+ }
+ function duration(ms){let n=Number(ms);if(!Number.isFinite(n)||n<=0)return '';let sec=Math.round(n/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+ function releaseCredits(data){
+  const labels=[...new Set((data['label-info']||[]).map(x=>x.label?.name).filter(Boolean))],date=data.date,country=data.country;
+  const ls=[['Edition',[date,country].filter(Boolean).join(' · ')],['Label',labels.join(', ')]];
+  const credits=new Map();
+  for(const r of data.relations||[]){const n=r.artist?.name||r.place?.name;if(!n||!r.type)continue;if(!credits.has(r.type))credits.set(r.type,new Set());credits.get(r.type).add(n)}
+  for(const [role,names] of [...credits].slice(0,12))ls.push([role.replace(/(^|\s)\S/g,c=>c.toUpperCase()),[...names].slice(0,8).join(', ')]);
+  return ls.filter(x=>x[1]).map(([k,v])=>k+': '+v).join('\n')
+ }
+ async function album(g,a,token){
+  const seq=++albumRun;activeAlbumId=g.id;renderAlbums(a,token);const active=()=>token===run&&seq===albumRun;
+  $('albumTracks').hidden=false;$('albumTracks').scrollIntoView({behavior:'smooth',block:'nearest'});msg($('trackheading'),g.title+' · Tracks');msg($('tracks'),'Loading official releases…');
+  try{
+   const j=await get(url(MB+'release',{'release-group':g.id,status:'official',fmt:'json',limit:50}));if(!active())return;
+   const releases=(j.releases||[]).filter(x=>x.id).sort((x,y)=>(x.date||'9999').localeCompare(y.date||'9999'));$('tracks').replaceChildren();
+   if(!releases.length){msg($('tracks'),'No official releases recorded.');return}
+   const label=el('small','Choose an edition (earliest dated first)');$('tracks').append(label);
+   const select=el('select');select.setAttribute('aria-label','Album edition');
+   for(const r of releases){const option=el('option',[r.title,r.date,r.country,r.disambiguation].filter(Boolean).join(' · '));option.value=r.id;select.append(option)}
+   select.value=releases[0].id;$('tracks').append(select);
+   const list=el('div');$('tracks').append(list);let editionRun=0;
+   async function load(){
+    const n=++editionRun;msg(list,'Loading tracks…');
+    try{
+     const data=await get(url(MB+'release/'+encodeURIComponent(select.value),{inc:'recordings+artist-credits+labels+media+artist-rels+place-rels',fmt:'json'}));
+     if(!active()||n!==editionRun)return;list.replaceChildren();
+     const credits=releaseCredits(data);if(credits)list.append(el('div',credits,'track-credits'));
+     let count=0;
+     for(const m of data.media||[])for(const t of m.tracks||[]){
+      const title=t.title||t.recording?.title;if(!title)continue;
+      const artistCredits=t['artist-credit']||t.recording?.['artist-credit']||[];
+      const credit=artistCredits.map(c=>(c.name||c.artist?.name||'')+(c.joinphrase||'')).join('')||a.name;
+      const line=el('div','','track-row'),text=el('div','','track-title'),timing=duration(t.length||t.recording?.length);
+      text.append(el('div',(data.media.length>1?(m.position||1)+'.':'')+(t.number||t.position||count+1)+'  '+title),el('small',[credit,timing].filter(Boolean).join(' · ')));
+      line.append(text,button('+ Playlist',()=>pick(title,credit,{mbid:(artistCredits.length===1?artistCredits[0].artist?.id:null)||(credit===a.name?a.id:null),album:g.title,year:(g['first-release-date']||'').slice(0,4),cover:'https://coverartarchive.org/release-group/'+g.id+'/front-250'})));list.append(line);count++
+     }
+     if(!count)list.append(note('No tracks are registered for this edition.'))
+    }catch(e){if(active()&&n===editionRun)msg(list,'Tracks unavailable · '+e.message)}
+   }
+   select.onchange=load;await load()
+  }catch(e){if(active())msg($('tracks'),'Release details unavailable · '+e.message)}
+ }
+ function pick(t,a,meta){if(!confirm('Collect '+t+' — '+a+'?'))return;try{savePlaylist(t,a,null,meta);msg($('status'),'Collected · check Cloud Sync status')}catch(e){alert(e.message)}}
+ $('albumPrev').onclick=()=>{if(current){clearAlbumTracks();albumPage--;renderAlbums(current,run)}};
+ $('albumNext').onclick=()=>{if(current){clearAlbumTracks();albumPage++;renderAlbums(current,run)}};
+ $('closeTracks').onclick=()=>{clearAlbumTracks();if(current)renderAlbums(current,run)};
+ $('retry').onclick=()=>{if(current){cache.clear();go(current,false)}};
  $('back').onclick=()=>{if(history.length)go(history.pop(),false)};
  $('search').onsubmit=e=>{e.preventDefault();const name=$('query').value.trim();if(name){go({name});$('searchDetails').open=false}};
  viewRoot.getElementById('closeExplorer').onclick=close;
@@ -324,7 +500,7 @@ function pick(t,a,meta){if(!confirm('Collect '+t+' — '+a+'?'))return;try{saveP
   for(const n of names)$('seeds').append(button(n,()=>{go({name:n,id:playlistRows().find(x=>x.a===n&&x.mbid)?.mbid});$('searchDetails').open=false}));
   if(name){$('searchDetails').open=false;go({name,id,track})}
   else {++run;clearResults();$('context').hidden=true;$('results').hidden=true;msg($('artist'),'');msg($('track'),'');msg($('status'),'');$('searchDetails').open=true}
-  root.scrollIntoView({behavior:'smooth',block:'start'});
+  root.scrollIntoView({behavior:'smooth',block:'start'})
  }
  return {open,close};
  })();
