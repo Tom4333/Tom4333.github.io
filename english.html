@@ -19,7 +19,7 @@
 #reader .cue.selected .cueSelect.explained{color:#ffe08a}
 #reader .cueSelect.explained:hover{color:#ffe9a7}
 #reader .aiAnswer{overflow-wrap:anywhere}
- [hidden]{display:none!important}</style><main><a href="index.html">← Digital Workshop</a><header><small>TOM & CLARA / V1.6.3</small><h1>English Lab</h1><p>From understanding English to living in English.</p><div class="tools"><button data-tab="search">Search SubDL</button><button data-tab="import">Import Files</button><button data-tab="library">My Library</button><button data-tab="study">Learning Studio</button></div></header><section id="account"><small id="status" role="status">Local mode</small><form id="login" class="tools"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Sign in</button></form><div class="tools"><button id="sync">Sync now</button><button id="out">Sign out</button><button id="backup">Backup library</button></div></section><details id="costPanel"><summary>AI Usage &amp; Cost (estimated)</summary><div class="costgrid"><div><small>Last request (V1.6)</small><strong id="costLast">—</strong></div><div><small>Today (V1.6)</small><strong id="costToday">$0</strong></div><div><small>This month (V1.6)</small><strong id="costMonth">$0</strong></div><div><small>Recorded all-time</small><strong id="costTotal">$0</strong></div></div><p><small>GPT-6 Luna standard input/output estimate; old records have no reliable daily dates. Actual billing may differ. Monthly budget target $10 (not an enforced limit).</small></p></details><section id="search"><h2>Search SubDL</h2><form id="searchForm" class="tools"><input name="title" value="Slow Horses" required><select name="type"><option value="tv">TV series</option><option value="movie">Movie</option></select><label>Season <input name="season" type="number" min="1" value="1" style="width:80px"></label><label>Episode <input name="episode" type="number" min="1" placeholder="All" style="width:80px"></label><button>Search</button><button type="button" id="cleanSearch">Clean</button></form><p>English subtitles · Sign in required. Import only files you have permission to use.</p><div id="results"></div></section><section id="import" hidden><h2>Import Files</h2><label>Series / collection <input id="collection" value="The Diplomat"></label><div class="drop" id="drop"><h3>Drop files here</h3><p>ZIP · SRT · VTT · TXT · PDF</p><input id="files" type="file" multiple accept=".zip,.srt,.vtt,.txt,.pdf"></div><p id="importStatus" role="status"></p></section><section id="library" hidden><h2>My Library</h2><input id="filter" type="search" placeholder="Find series or episode"><p id="sortStatus" role="status"></p><button id="cancelSort" hidden>Pause AI Sort</button><div id="items"></div></section><section id="read" hidden><div id="readerTop"><button id="backLibrary">← Back to Library</button><h2 id="reading"></h2><div class="tools" id="readerMode"><small id="readerCount"></small></div><input id="cueFilter" placeholder="Search within subtitle"></div><div id="reader"></div></section><section id="study" hidden><h2>Learning Studio</h2><h3>Personal Learning Memory</h3><p id="memoryCount"></p><div class="tools"><select id="memoryFilter" aria-label="Learning type"><option value="ai" selected>AI-explained lines</option><option value="all">All saved items</option><option value="expression">Expressions</option><option value="word">Vocabulary</option><option value="learning">Learning</option><option value="known">Known words / expressions</option><option value="listening">Listening</option></select><input id="memoryQuery" type="search" placeholder="Find sentence, word or expression"></div><div id="memoryCards"></div><div id="legacySection" hidden><h3>Previous saved expressions</h3><p>Previously saved expressions and personal notes.</p><form id="expression"><input name="phrase" placeholder="English expression" required><textarea name="meaning" placeholder="Meaning / Korean / example"></textarea><button>Save expression</button></form><div id="cards"></div></div></section><footer><small>Private learning library · Local backup recommended · Synthetic speech, not original actor audio.</small></footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
+ [hidden]{display:none!important}</style><main><a href="index.html">← Digital Workshop</a><header><small>TOM & CLARA / V1.6.4</small><h1>English Lab</h1><p>From understanding English to living in English.</p><div class="tools"><button data-tab="search">Search SubDL</button><button data-tab="import">Import Files</button><button data-tab="library">My Library</button><button data-tab="study">Learning Studio</button></div></header><section id="account"><small id="status" role="status">Local mode</small><form id="login" class="tools"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Sign in</button></form><div class="tools"><button id="sync">Sync now</button><button id="out">Sign out</button><button id="backup">Backup library</button></div></section><details id="costPanel"><summary>AI Usage &amp; Cost (estimated)</summary><div class="costgrid"><div><small>Last request (V1.6)</small><strong id="costLast">—</strong></div><div><small>Today (V1.6)</small><strong id="costToday">$0</strong></div><div><small>This month (V1.6)</small><strong id="costMonth">$0</strong></div><div><small>Recorded all-time</small><strong id="costTotal">$0</strong></div></div><p><small>GPT-6 Luna standard input/output estimate; old records have no reliable daily dates. Actual billing may differ. Monthly budget target $10 (not an enforced limit).</small></p></details><section id="search"><h2>Search SubDL</h2><form id="searchForm" class="tools"><input name="title" value="Slow Horses" required><select name="type"><option value="tv">TV series</option><option value="movie">Movie</option></select><label>Season <input name="season" type="number" min="1" value="1" style="width:80px"></label><label>Episode <input name="episode" type="number" min="1" placeholder="All" style="width:80px"></label><button>Search</button><button type="button" id="cleanSearch">Clean</button></form><p>English subtitles · Sign in required. Import only files you have permission to use.</p><div id="results"></div></section><section id="import" hidden><h2>Import Files</h2><label>Series / collection <input id="collection" value="The Diplomat"></label><div class="drop" id="drop"><h3>Drop files here</h3><p>ZIP · SRT · VTT · TXT · PDF</p><input id="files" type="file" multiple accept=".zip,.srt,.vtt,.txt,.pdf"></div><p id="importStatus" role="status"></p></section><section id="library" hidden><h2>My Library</h2><input id="filter" type="search" placeholder="Find series or episode"><p id="sortStatus" role="status"></p><button id="cancelSort" hidden>Pause AI Sort</button><div id="items"></div></section><section id="read" hidden><div id="readerTop"><button id="backLibrary">← Back to Library</button><h2 id="reading"></h2><div class="tools" id="readerMode"><small id="readerCount"></small></div><input id="cueFilter" placeholder="Search within subtitle"></div><div id="reader"></div></section><section id="study" hidden><h2>Learning Studio</h2><h3>Personal Learning Memory</h3><p id="memoryCount"></p><div class="tools"><select id="memoryFilter" aria-label="Learning type"><option value="ai" selected>AI-explained lines</option><option value="all">All saved items</option><option value="expression">Expressions</option><option value="word">Vocabulary</option><option value="learning">Learning</option><option value="known">Known words / expressions</option><option value="listening">Listening</option></select><input id="memoryQuery" type="search" placeholder="Find sentence, word or expression"></div><div id="memoryCards"></div><div id="legacySection" hidden><h3>Previous saved expressions</h3><p>Previously saved expressions and personal notes.</p><form id="expression"><input name="phrase" placeholder="English expression" required><textarea name="meaning" placeholder="Meaning / Korean / example"></textarea><button>Save expression</button></form><div id="cards"></div></div></section><footer><small>Private learning library · Local backup recommended · Synthetic speech, not original actor audio.</small></footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
 const $=id=>document.getElementById(id), URL0='https://fudtyrfcltxrffultgnz.supabase.co', KEY='sb_publishable_wwaedN6MGVJpjpO1ahOY4A_yQw0m-m_';let client=window.supabase?.createClient(URL0,KEY), user=null, active=null, docs=[], cards=[], db, busy=false, syncAgain=false, libraryScroll=0, librarySelected=null, studioSelected=null, studioRevealed=false;const msg=x=>$('status').textContent=x;const el=(tag,t)=>{let e=document.createElement(tag);e.textContent=t;return e};function btn(t,f){let b=el('button',t);b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){msg(e.message);alert(e.message)}finally{b.disabled=false}};return b}function tab(t){for(let id of ['search','import','library','study','read'])$(id).hidden=id!==t;document.body.classList.toggle('reading-mode',t==='read');window.scrollTo(0,0);if(t==='read')refreshReaderVisibility();if(t==='study'){studioSelected=null;studioRevealed=false;$('memoryFilter').value='ai';$('memoryQuery').value='';renderMemory()}}$('backLibrary').onclick=()=>{speechSynthesis.cancel();tab('library');window.scrollTo(0,libraryScroll)};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('english-lab-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('records',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}function tx(mode,fn){return new Promise((ok,no)=>{let t=db.transaction('records',mode),r=fn(t.objectStore('records'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}let refreshEpoch=0;
 async function refresh(){
@@ -125,10 +125,21 @@ async function aiCacheId(owner,source,time,text){
 }
 const exactCueKey=(sourceId,time,text)=>JSON.stringify([String(sourceId),String(time||''),String(text||'')]);
 function explanationFor(doc,c){return explanationByCue.get(exactCueKey(doc.id,c.time,c.text))}
+function relatedExplanations(doc,c){
+ const found=new Map();
+ for(const p of c.parts||[]){
+  const entry=explanationByCue.get(exactCueKey(doc.id,p.time,p.text));
+  if(entry)found.set(entry.key,entry);
+ }
+ return [...found.values()];
+}
+function savedPartsText(entries){
+ return entries.map(e=>[displayLine(e.cue?.text||e.term),e.answer].filter(Boolean).join('\n')).join('\n\n')+'\n\nSaved explanations from original subtitle cues · No new API request. Use AI Explain for a new explanation of the full sentence (API cost applies).';
+}
 function markExplained(pick,doc,c,entry=explanationFor(doc,c)){
- const explained=!!entry;
+ const partial=!entry&&relatedExplanations(doc,c).length>0,explained=!!entry||partial;
  pick.classList.toggle('explained',explained);
- pick.setAttribute('aria-label',displayLine(c.text)+(explained?' · AI explanation saved':''));
+ pick.setAttribute('aria-label',displayLine(c.text)+(entry?' · AI explanation saved':partial?' · Previous subtitle explanations saved':''));
 }
 async function explainCue(owner,doc,c,id){
  // A cached explanation is the study record; never bill again for rereading.
@@ -165,7 +176,7 @@ function renderReader(){
   const result=el('div','');result.className='aiAnswer';result.setAttribute('role','status');
   const tools=el('div','');tools.className='tools';
   const show=(entry,cached)=>{
-   markExplained(pick,doc,c,entry);
+   markExplained(pick,doc,c,entry);result.dataset.explanationMode='full';
    result.textContent=entry.answer+'\n\n'+(cached?'Saved in Learning Studio · No new API request':'Saved in Learning Studio ✓ · Estimated API cost: $'+Number(entry.record.usage?.estimated_cost_usd||0).toFixed(6));
   };
   pick.onclick=async()=>{
@@ -176,6 +187,8 @@ function renderReader(){
    x.classList.add('selected');panel.hidden=false;pick.setAttribute('aria-expanded','true');
    try{
     const entry=explanationFor(doc,c);if(entry){show(entry,true);return}
+    const related=relatedExplanations(doc,c);
+    if(related.length){result.dataset.explanationMode='parts';result.textContent=savedPartsText(related);return}
     const id=await aiCacheId(owner,doc.id,c.time,c.text),old=await tx('readonly',st=>st.get(id));
     if(owner===currentOwner()&&old&&!old.deleted&&typeof old.answer==='string'&&old.answer.trim())show({record:old,answer:old.answer,cue:sourceExample(doc,c)},true);
    }catch(e){result.textContent=e.message}
@@ -185,7 +198,7 @@ function renderReader(){
    btn('AI Explain',async()=>{
     try{
      const existing=explanationFor(doc,c);if(existing){show(existing,true);return}
-     result.textContent='Clara is thinking…';
+     result.dataset.explanationMode='pending';result.textContent='Clara is thinking…';
      const id=await aiCacheId(owner,doc.id,c.time,c.text),out=await explainCue(owner,doc,c,id);
      if(owner===currentOwner()){show(out.entry,out.cached);if(!out.cached)await sync()}
     }catch(e){result.textContent=e.message}
@@ -271,11 +284,99 @@ function studyPanel(d,panel){
  let select=el('select','');select.setAttribute('aria-label','Study intensity');for(let [value,label] of [['balanced','Balanced'],['focused','Focused'],['intensive','Intensive']]){let o=el('option',label);o.value=value;select.append(o)}select.value=r.level;select.disabled=!!sortJob;select.onchange=()=>changeLevel(d,select.value).catch(e=>alert(e.message));panel.append(select,btn('Read Study',()=>read(d,true)));
  let remaining=pendingCandidates(d,r).length;let b=btn(remaining?(Object.keys(r.ai||{}).length?'Resume AI · paid':'AI Sort · paid'):(Object.keys(r.ai||{}).length?'AI Sort complete':'No AI candidates'),()=>runSmartSort(d));b.disabled=!!sortJob||!remaining||!user;panel.append(b);return info;
 }
-function readerCues(d){return parse(d.text||'').map((c,i)=>({...c,i}))}
+// V1.6.4: group subtitle cues into sentences without altering source data.
+const readerSentenceCache=new WeakMap();
+function speakerStart(t){
+ return /^(?:[-–—][ \t]+|[A-Z][\w.'’\-]*(?:[ \t]+[A-Z][\w.'’\-]*){0,5}:[ \t]*)/.test(String(t||'').trim());
+}
+function stageOnly(t){return /^(?:(?:(?:\[[^\]]+\]|\([^)]+\))\s*)+|[♪♫].*[♪♫])$/s.test(displayLine(t))}
+function timeBounds(t){
+ const matches=String(t||'').match(/(?:\d{1,3}:)?\d{2}:\d{2}[,.]\d{1,3}/g);
+ if(!matches||matches.length<2)return null;
+ const toMs=x=>{const fields=x.replace(',','.').split(':'),sec=Number(fields.pop()),min=Number(fields.pop()),hour=Number(fields.pop()||0);return (hour*3600+min*60+sec)*1000};
+ return [toMs(matches[0]),toMs(matches[1])];
+}
+function largeCueGap(a,b){const prev=timeBounds(a?.time),next=timeBounds(b?.time);return !!(prev&&next&&next[0]-prev[1]>4500)}
+function sentenceTerminal(text,start,end,punctuation,next){
+ if(/[!?]/.test(punctuation))return true;
+ // Subtitle ellipses often mean that the same utterance resumes in the next cue.
+ if(/…|\.\./.test(punctuation))return !next||(!/^(?:[a-z]|[.…])/.test(next));
+ if(punctuation!=='.')return true;
+ const before=text.slice(start,end);
+ // Honorifics, initials and standard abbreviations are not sentence endings.
+ if(/\bNo\.$/i.test(before)&&/^\d/.test(next))return false;
+ if(/\b(?:Mr|Mrs|Ms|Dr|Prof|Rev|Capt|Col|Gen|Lt|Sgt|St|Hon|Fr|vs|e\.g|i\.e)\.$/i.test(before))return false;
+ const startsSentence=/^(?:I|You|He|She|It|We|They|This|That|These|Those|There|The|Let|What|Why|How|When|Where|Who|And|But|Then|No|Yes)\b/i.test(next);
+ if((/(?:\b[A-Z]\.){2,}$/.test(before)||/\b[A-HJ-Z]\.$/.test(before))&&!startsSentence&&next)return false;
+ if(/\b(?:etc|approx|dept|est|a\.m|p\.m)\.$/i.test(before)&&/^[a-z]/.test(next))return false;
+ return true;
+}
+function subtitlePieces(cue,nextCue){
+ const raw=cue.text,parts=[];
+ // Preserve a speaker change inside one SRT cue, even without punctuation.
+ const cut=[0];
+ const speakerBreak=/\n(?=[ \t]*(?:[-–—][ \t]+|[A-Z][\w.'’\-]*(?:[ \t]+[A-Z][\w.'’\-]*){0,5}:[ \t]*))/g;
+ for(const m of raw.matchAll(speakerBreak))cut.push(m.index+1);
+ cut.push(raw.length);
+ for(let k=0;k<cut.length-1;k++){
+  let start=cut[k];const end=cut[k+1],chunk=raw.slice(start,end);
+  const hard=stageOnly(chunk),beginSpeaker=k>0||speakerStart(chunk);
+  if(hard){parts.push({cue,start,end,text:displayLine(chunk),terminal:true,hardBefore:true});continue}
+  const punctuation=/([.!?…]+)(["'”’\)\]]*)(?=\s|$)/g;
+  let m,first=true;
+  const append=(stop,terminal)=>{
+   const text=displayLine(raw.slice(start,stop));
+   if(text){parts.push({cue,start,end:stop,text,terminal,hardBefore:first&&beginSpeaker});first=false}
+   start=stop;
+  };
+  // All matches use offsets in the raw cue, not flattened display text.
+  while((m=punctuation.exec(chunk))){
+   const pEnd=cut[k]+m.index+m[1].length;
+   const stop=cut[k]+m.index+m[0].length;
+   const next=displayLine(raw.slice(stop,end))||(k<cut.length-2?displayLine(raw.slice(end,cut[k+2])):displayLine(nextCue?.text));
+   if(sentenceTerminal(raw,start,pEnd,m[1],next))append(stop,true);
+  }
+  if(start<end)append(end,false);
+ }
+ return parts;
+}
+function readerCues(d){
+ if(readerSentenceCache.has(d))return readerSentenceCache.get(d);
+ const raw=parse(d.text||'').map((c,i)=>({...c,i}));
+ const rows=[];let group=[],groupLength=0;
+ function flush(){
+  if(!group.length)return;
+  const first=group[0],last=group[group.length-1];
+  const originals=[...new Map(group.map(p=>[p.cue.i,p.cue])).values()];
+  const wholeCue=group.length===1&&first.text===displayLine(first.cue.text);
+  // Keep the old exact raw key for unmodified cues. Reconstructed sentences
+  // receive a deterministic span key so separate sentences in one cue do not collide.
+  const text=wholeCue?first.cue.text:group.map(p=>p.text).join(' ');
+  const time=wholeCue?first.cue.time:first.cue.time+' [sentence:'+first.cue.i+':'+first.start+'-'+last.cue.i+':'+last.end+']';
+  rows.push({i:rows.length,text,time,parts:originals});
+  group=[];groupLength=0;
+ }
+ for(let i=0;i<raw.length;i++){
+  const cue=raw[i],parts=subtitlePieces(cue,raw[i+1]);
+  for(const part of parts){
+   const prior=group[group.length-1];
+   // Conservative fallback for missing punctuation, long pauses and explicit
+   // dialogue/stage changes; ordinary adjacent subtitle timing does not split a sentence.
+   if(prior&&(part.hardBefore||(prior.cue.i!==cue.i&&largeCueGap(prior.cue,cue))||group.length>=12||groupLength+part.text.length>850))flush();
+   group.push(part);groupLength+=part.text.length+1;
+   if(part.terminal)flush();
+  }
+ }
+ flush();readerSentenceCache.set(d,rows);return rows;
+}
 
 let memories=[],ledger=[],allOwnerRecords=[];
 function visibleReaderCues(){const q=displayLine($('cueFilter').value).toLowerCase();return active&&!active.pdf?readerCues(active).filter(c=>displayLine(c.text).toLowerCase().includes(q)):[]}
-function updateReaderCount(visible){const explained=visible.filter(c=>explanationFor(active,c)).length;$('readerCount').textContent=visible.length+' / '+parse(active.text).length+' lines · '+explained+' AI explained'}
+function updateReaderCount(visible){
+ const explained=visible.filter(c=>explanationFor(active,c)).length;
+ const partial=visible.filter(c=>!explanationFor(active,c)&&relatedExplanations(active,c).length).length;
+ $('readerCount').textContent=visible.length+' / '+readerCues(active).length+' sentences · '+explained+' AI explained'+(partial?' · '+partial+' with earlier explanations':'');
+}
 function emptyReader(){const p=el('p','No matching lines.');p.dataset.emptyReader='true';return p}
 function refreshReaderVisibility(){
  if(!active)return;
@@ -293,7 +394,10 @@ function refreshReaderVisibility(){
    if(!wantedSet.has(row.dataset.cueIndex)){if(row.classList.contains('selected'))speechSynthesis.cancel();row.remove();continue}
    const c=byIndex.get(row.dataset.cueIndex);markExplained(row.querySelector('.cueSelect'),active,c);
    const entry=explanationFor(active,c),result=row.querySelector('.aiAnswer');
-   if(entry&&row.classList.contains('selected')&&result&&!result.textContent)result.textContent=entry.answer+'\n\nSaved in Learning Studio · No new API request';
+   if(row.classList.contains('selected')&&result){
+    if(entry&&(!result.textContent||result.dataset.explanationMode==='parts')){result.dataset.explanationMode='full';result.textContent=entry.answer+'\n\nSaved in Learning Studio · No new API request'}
+    else if(!entry&&!result.textContent){const related=relatedExplanations(active,c);if(related.length){result.dataset.explanationMode='parts';result.textContent=savedPartsText(related)}}
+   }
   }
   if(!wanted.length&&!root.querySelector('[data-empty-reader]'))root.append(emptyReader());
   if(wanted.length)root.querySelector('[data-empty-reader]')?.remove();
