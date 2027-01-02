@@ -42,7 +42,16 @@
 .cost-panel{margin-top:36px}
 @media(max-width:600px){main{padding:22px 14px 30px}header{padding-bottom:17px}header h1{margin:12px 0}header p{margin:5px 0;font-size:14px}.workshop-category{margin-top:23px}.workshop-category h2{font-size:17px;margin-bottom:9px}.workshop-grid{gap:8px}.workshop-tile{min-height:148px;padding:12px 11px;gap:4px}.workshop-tile b{font-size:17px}.workshop-tile p{font-size:12px;line-height:1.35}.workshop-tile .tag{font-size:11px}.tile-symbol{width:32px;height:32px;font-size:18px;margin-bottom:4px}.cost-panel{margin-top:25px}}
 @media(max-width:340px){.workshop-tile{padding:10px 8px}.workshop-tile b{font-size:15px}.tile-symbol{width:29px;height:29px}.workshop-tile .tag{font-size:10px}}
-</style></head><body><main><header><small>PERSONAL DIGITAL WORKSHOP</small><h1>Tom's Digital Workshop</h1><p>Learn · Build · Interact</p><p>게임, 공학 계산 도구, 그리고 AI 실험을 위한 개인 연구실입니다.</p></header>
+[hidden]{display:none!important}</style></head><body><main><header><small>PERSONAL DIGITAL WORKSHOP</small><h1>Tom's Digital Workshop</h1><p>Learn · Build · Interact</p><p>게임, 공학 계산 도구, 그리고 AI 실험을 위한 개인 연구실입니다.</p></header>
+<section class="cost-panel" style="margin-top:20px" aria-label="Workshop account">
+  <div class="cost-head"><div><h2>Workshop Account</h2><p class="cost-sub" id="familyStatus" role="status">Checking sign-in…</p></div><button id="familySignOut" type="button" class="cost-button" hidden>Sign out</button></div>
+  <form id="familyLogin" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px" hidden>
+    <input name="email" type="email" autocomplete="username" placeholder="Email" required style="min-width:0;flex:1;padding:9px;border-radius:8px">
+    <input name="password" type="password" autocomplete="current-password" placeholder="Password" required style="min-width:0;flex:1;padding:9px;border-radius:8px">
+    <button class="cost-button" type="submit">Sign in</button>
+  </form>
+  <p class="cost-note">Invited accounts share the same cloud library and game records. Visitors may use local features.</p>
+</section>
 <section class="workshop-category" aria-labelledby="musicGames"><h2 id="musicGames">Music &amp; Games</h2>
  <div class="grid workshop-grid">
   <a class="tile workshop-tile music-tile" href="music-guitar.html"><span class="tile-symbol" aria-hidden="true">♫</span><b>Music &amp; My Guitar</b><p>Music Nomad &amp; Songbook</p><span class="tag">Discover · Collect · Play · Sing →</span></a>
@@ -88,7 +97,7 @@
     <p class="cost-note" id="apiEstimateStatus" role="status">Supabase 동기화된 사용 기록 기반 · 실제 청구액과 다를 수 있음.</p>
   </details>
 </section>
-<footer>Personal projects · Built with AI · Since 2026</footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>Personal projects · Built with AI · Since 2026</footer></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="workshop-auth.js"></script>
 <script>
 (() => {
   'use strict';
@@ -159,10 +168,10 @@
       if (rev===revision) status('실제 비용을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.',true);
     }
   }
-  async function estimates(rev, session){
+  async function estimates(rev, session, sharedOwner){
     try {
       let offset=0, sorting=0, explaining=0, count=0, invalid=0;
-      const uid=session.user.id, month=monthStart();
+      const uid=sharedOwner, month=monthStart();
       while (true) {
         const {data,error}=await client.from('english_lab_records').select('id,payload')
           .eq('user_id',uid).eq('payload->>kind','usage').gte('payload->>created',month)
@@ -200,9 +209,25 @@
     clearActual();clearEstimates();
     refreshButton.disabled=busy;
     $('apiCostLogin').hidden=!!session;
+    $('familyLogin').hidden=!!session;
+    $('familySignOut').hidden=!session;
+    $('familyStatus').textContent=session?'Checking shared workspace…':'Guest mode · Sign in to share cloud data';
     if (!session) {status('개인 비용 정보 · 로그인 후 표시됩니다.');return;}
-    status('OpenAI 실제 비용 조회 중…');
-    try {await Promise.all([actual(rev,session),estimates(rev,session)]);} finally {
+    try {
+      const sharedOwner=await WorkshopAuth.resolve(client,session.user);
+      if(rev!==revision)return;
+      $('familyStatus').textContent='Signed in as '+session.user.email+' · Shared Workshop';
+      $('apiCostLogin').hidden=true;
+      if(sharedOwner===session.user.id){
+        status('OpenAI 실제 비용 조회 중…');
+        await Promise.all([actual(rev,session),estimates(rev,session,sharedOwner)]);
+      }else{
+        status('실제 조직 청구액은 관리자 계정에서만 조회합니다.');
+        await estimates(rev,session,sharedOwner);
+      }
+    } catch(e) {
+      if(rev===revision){$('familyStatus').textContent=e.message;status('Shared workspace unavailable.',true);}
+    } finally {
       if(rev===revision){busy=false;refreshButton.disabled=false;}
     }
   }
@@ -215,6 +240,16 @@
     clearActual();clearEstimates();
     if (!window.supabase?.createClient) {status('연결 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.',true);return;}
     client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    $('familyLogin').addEventListener('submit',async e=>{
+      e.preventDefault();const f=new FormData(e.target);const b=e.target.querySelector('button');b.disabled=true;
+      try{const {data,error}=await client.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});
+        if(error)throw error;e.target.reset();await load(data.session);
+      }catch(e){$('familyStatus').textContent=e.message;}finally{b.disabled=false;}
+    });
+    $('familySignOut').addEventListener('click',async()=>{
+      try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;await load(null);}
+      catch(e){$('familyStatus').textContent=e.message;}
+    });
     refreshButton.addEventListener('click',async()=>{
       if(busy)return;
       try{await load(await currentSession());}
